@@ -206,7 +206,7 @@ function beep(f,d){try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOsc
 function round2(){if(!S||S.phase!=='done')return warn('The unsold round opens only after every set has been completed.');const u=S.q.filter(id=>S.res[id]&&S.res[id].st==='unsold');if(!u.length)return;u.forEach(id=>delete S.res[id]);S.q=u;S.i=0;S.cs=0;S.unl=0;S.hist=[];S.round++;startP();note('Round '+S.round+': '+u.length+' unsold players re-offered');save();go('auction')}
 // ---------- views ----------
 function go(v){view=v;paint()}
-function paint(){const N={home:'Home',auction:'Live Auction',db:'Players',teams:'Teams',xi:'Playing XI',scout:'Scouting',results:'Results',stats:'Statistics'};
+function paint(){const N={home:'Home',auction:'Live Auction',db:'Players',teams:'Teams',xi:'Playing XI',scout:'Franchise Status',results:'Results',stats:'Statistics'};
  $('#nav').innerHTML='<b>IPL 2027 AUCTION ARENA</b>'+Object.keys(N).map(k=>`<button class="${view===k?'on':''}" onclick="go('${k}')">${N[k]}</button>`).join('');
  ({home:Home,auction:Auction,db:DB,teams:Teams,xi:XIView,scout:ScoutView,results:Results,stats:Stats}[view]||Home)();
  if(view!=='db'&&view!=='home')window.scrollTo?0:0}
@@ -426,8 +426,16 @@ const isExp=p=>p.age>=29||(p.test||0)+(p.odi||0)+(p.t20||0)>=25||(p.ipl||0)>=30;
 const STAR={'Ben Stokes':[1800,2500,2800,'Marquee International Player'],'Matheesha Pathirana':[1200,2000,2300,'Marquee International Player'],'Trent Boult':[1000,1600,1800,'Marquee International Player'],
  'Wanindu Hasaranga':[300,500,500,'Marquee International Player'],'Shimron Hetmyer':[900,1500,1700,'Marquee International Player'],'Jake Fraser-McGurk':[700,1300,1500,'Premium Overseas Player'],
  'Daryl Mitchell':[600,1100,1300,'Premium Overseas Player'],'Anrich Nortje':[600,1200,1400,'Specialist Fast Bowler (Premium Overseas)'],
- 'Sonny Baker':[600,1200,1600,'Premium Emerging Overseas Fast Bowler'],'Mahli Beardman':[500,1000,1500,'Premium Young Overseas Fast-Bowling Prospect']};
-const HARDCAP={'Wanindu Hasaranga':500};
+ 'Sonny Baker':[600,1200,1600,'Premium Emerging Overseas Fast Bowler'],'Mahli Beardman':[500,1000,1500,'Premium Young Overseas Fast-Bowling Prospect'],
+ 'Shai Hope':[400,700,850,'Wicketkeeper'],'Kusal Mendis':[350,650,800,'Wicketkeeper'],'Dian Forrester':[150,280,380,'Bowling All-rounder']};
+const HARDCAP={'Wanindu Hasaranga':500,'Karun Nair':299,'Jaydev Unadkat':299};
+// lower ceiling on what AI franchises will pay (lakh); the HARDCAP above is the absolute limit for every bidder
+const AICAP={'Karun Nair':220,'Jaydev Unadkat':150};
+const aic=(k,p)=>AICAP[p.name]==null?1e9:Math.round(AICAP[p.name]*(.8+.2*(opinion(k,p)-.7)/.6));
+// players no AI franchise will bid on (they open unsold unless the user bids)
+const NOBID=['Deepak Hooda','Rahul Tripathi'];
+// players every eligible franchise treats as a priority target (same effect as a high scouting priority, without holding back other bids)
+const FORCE=['Matheesha Pathirana'];
 const ceil=(p,v)=>Math.min(v,HARDCAP[p.name]??Infinity);
 // initial scouting priorities: priorities only, never guaranteed bids
 const SCOUT={'Sonny Baker':{H:['LSG','KKR','SRH','DC'],M:['CSK','RR','PBKS']},'Mahli Beardman':{H:['LSG','KKR','CSK','DC'],M:['SRH','RR','PBKS']}};
@@ -445,17 +453,17 @@ const boughtLike=(k,p)=>S?S.tm[k].sq.filter(id=>grp(P(id))===grp(p)).length:0;
 // comparable players still to come in the auction queue
 function altFactor(p){if(!S||!S.q)return 1;const m=market(p),g=grp(p),n=S.q.filter(id=>id!==p.sr&&!S.res[id]&&grp(P(id))===g&&market(P(id)).hi>=m.hi*.8).length;return Math.max(.9,1.05-.015*n)}
 function fitPlayer(k,p,E){const fr=fo(p),e=eff(p.sr),f={p:e.p,sp:e.sp},no=w=>({S:0,V:0,el:false,st:'INELIGIBLE',nn:0,fit:0,hits:[],why:w});
- if(E.sl<=0)return no('no squad slots');if(fr&&E.osl<=0)return no('no overseas slots');if(E.purse<p.res)return no('cannot afford base');if(E.purse-p.res<Math.max(0,E.cf.min-E.n-1)*30)return no('must reserve for minimum squad');
+ if(NOBID.includes(p.name))return no('not on any franchise shortlist');if(E.sl<=0)return no('no squad slots');if(fr&&E.osl<=0)return no('no overseas slots');if(E.purse<p.res)return no('cannot afford base');if(E.purse-p.res<Math.max(0,E.cf.min-E.n-1)*30)return no('must reserve for minimum squad');
  let nn=0,fitb=0,ml='';const hits=[];
  E.rows.forEach(r=>{const b=BK.find(z=>z[0]===r.k),w=b[4](f);if(!w)return;let v=Math.min(1,r.need/2)*(r.gap>0?1:.7),bo=0,L=r.label;if(r.gap>0)v=Math.max(v,.8);
   E.pf.forEach(q=>{if(q.b!==r.k||(q.nat&&(q.nat==='OS')!==fr))return;if(q.lv==='N')v*=.6;else if(q.open){v=Math.min(1,Math.max(v*1.4+.25,q.lv==='P'?.8:.55));L=q.label;bo=Math.max(bo,q.lv==='P'?1:.8);if(q.ex&&isExp(p))bo=1;if(!hits.includes(q.label))hits.push(q.label)}});
   v*=w;if(v>nn){nn=v;ml=L}if(bo>fitb)fitb=bo;if(r.need>.5&&v>.25&&!hits.includes(r.label))hits.push(r.label)});
  const fit=fitb||(nn>.5?.75:nn>0?.5:.2),q=qual(p),bud=Math.min(1,E.per/(p.res*2.5)),bal=fr?(.55+.45*Math.min(1,E.osl/2))*(k==='MI'?.7:1):1,val=1-Math.min(1,p.res/400);
  const Sc=.30*nn+.25*fit+.15*q+.15*bud+.10*bal+.05*val,df=S&&S.cfg.diff==='easy'?.85:S&&S.cfg.diff==='hard'?1.08:1,pr=PER[k];
- const m=market(p),sc=SCOUT[p.name],lvl=!sc?'':sc.H.includes(k)?'H':sc.M.includes(k)?'M':'';
+ const m=market(p),sc=SCOUT[p.name],fz=FORCE.includes(p.name),lvl=!sc?(fz?'H':''):sc.H.includes(k)?'H':sc.M.includes(k)?'M':'';
  let st=Sc>=.42&&(nn>0||q>=.6)?'INTERESTED':Sc>=.3?'MONITORING':'NOT INTERESTED';if(lvl)st='INTERESTED';
  let V=0,w=0,cap=0;
- const pending=!sc&&S&&S.q&&Object.keys(SCOUT).some(n=>SCOUT[n].H.includes(k)&&D.some(x=>x.name===n&&!S.res[x.sr]&&S.q.includes(x.sr)))&&!E.sq.some(x=>x.src==='Auction'&&SCOUT[x.name]);
+ const pending=!sc&&!fz&&S&&S.q&&Object.keys(SCOUT).some(n=>SCOUT[n].H.includes(k)&&D.some(x=>x.name===n&&!S.res[x.sr]&&S.q.includes(x.sr)))&&!E.sq.some(x=>x.src==='Auction'&&SCOUT[x.name]);
  const saveSlot=!!(S&&fr&&!lvl&&((pending&&E.osl<=1)||(!m.star&&E.osl<=2&&S.cs<11)));
  if(saveSlot)st='MONITORING';
  if(st==='INTERESTED'){
@@ -470,11 +478,11 @@ function fitPlayer(k,p,E){const fr=fo(p),e=eff(p.sr),f={p:e.p,sp:e.sp},no=w=>({S
   if(m.hi<1000){const prog=S?S.cs/Math.max(1,setsList().length-1):0,st0=S?S.tm[k].start:CAP[k],pace=Math.min(1,.3+.8*prog+(nn>=.8?.25:0));cap=Math.min(cap,Math.max(p.res,st0*pace-(st0-E.purse)))}
   // keep money back for an important later player unless this one already fills a critical gap
   if(E.sl>=2&&nn<.8&&!lvl&&!(m.star&&m.hi>=1200))cap=Math.min(cap,E.avail-d.patience*laterTarget(p,E));
-  cap=Math.round(Math.min(E.avail,Math.max(p.res,cap)));
+  cap=Math.round(Math.min(E.avail,Math.max(p.res,cap,fz?1300:0)));
   if(pending){if(E.sl<=1){w=0;cap=0;st='MONITORING'}else cap=Math.min(cap,Math.max(p.res,E.avail-900))}
   V=Math.min(cap,Math.max(p.res,p.res+(m.hi-p.res)*w*(m.star?1:.9)))}
  else if(st==='MONITORING'&&nn>.2&&!saveSlot){V=p.res;cap=p.res}
- return{S:Sc,V:Math.round(ceil(p,V)),w,cap:ceil(p,cap),lvl,el:true,st,nn,fit,hits,main:ml,why:''}}
+ return{S:Sc,V:Math.min(aic(k,p),Math.round(ceil(p,V))),w,cap:Math.min(aic(k,p),ceil(p,cap)),lvl,el:true,st,nn,fit,hits,main:ml,why:''}}
 // ---------- franchise bidding personalities ----------
 // share: most of the usable purse one premium player may take · res: lakh held back per later slot
 // patience: how much is saved for a later key target · comfort/fold: when and how often it quits a bidding war
@@ -522,19 +530,9 @@ function squadPanel(k){const sq=squadOf(k),c=f=>sq.filter(f).length,F=x=>({p:x.r
  return`<h3 style="margin:12px 0 6px">Squad role summary</h3><div class="grid g4">${st.map(a=>`<div class="card"><div class="big">${a[1]}</div><div class="mut">${a[0]}</div></div>`).join('')}</div><div class="mut" style="font-size:12px;margin:4px 0">Counts use each player's primary role once: WK ${c(x=>x.role==='WICKETKEEPER')} + BAT ${c(x=>x.role==='BATTER')} + AR ${c(x=>x.role==='ALL-ROUNDER')} + BOWL ${c(x=>x.role==='BOWLER')} + review ${c(x=>!x.role)} = ${sq.length} players. Specialist fast bowlers and spinners are subsets of BOWL.</div>
 `}
 function panelHTML(p){return`<div class="card" style="margin-top:12px"><b>Scouting panel</b> <span class="mut" style="font-size:12px">(shows AI valuations: spoilers. ${market(p).cat}; estimated competitive range ${fm(market(p).lo)} to ${fm(market(p).hi)}, not guaranteed)</span><div class="sc"><table><tr><th>Team</th><th>Need match</th><th>Role fit</th><th>Typical valuation</th><th>Eligible</th><th>Status</th></tr>${Object.keys(TM).map(k=>{const r=fitPlayer(k,p,evalTeam(k));return`<tr><td style="color:${tcol(k)}"><b>${k}</b></td><td>${r.nn>.5?'Yes':r.nn>.05?'Partial':'No'}</td><td>${Math.round(r.fit*100)}%</td><td>${r.V?fm(r.V):'—'}</td><td>${r.el?'Yes':'No: '+r.why}</td><td>${r.st}${r.lvl?(r.lvl==='H'?' · high priority':' · medium priority'):''}</td></tr>`}).join('')}</table></div></div>`}
-function ScoutView(){view='scout';
- if(!ft.sc){$('#v').innerHTML=`<h2>Franchise scouting &amp; squad needs</h2><p class="mut">Needs are computed from each franchise's real squad (retained + auction buys) and updated after every sale. Red = critical, orange = high, yellow = medium, green = covered.</p><div class="grid g2">${Object.keys(TM).map(k=>{const E=evalTeam(k),top=shortlist(k,E).filter(x=>x.pr===1),gaps=E.rows.filter(r=>r.need>.01||r.pm).sort((a,b)=>b.sc-a.sc).slice(0,5),rec=S?S.tm[k].sq.slice(-3).map(id=>nm(P(id))+' '+fm(S.res[id].price)):[];
-  return`<div class="tm" style="--c:${tcol(k)}"><div style="display:flex;gap:8px;align-items:center"><span class="photo" style="width:44px;height:44px;font-size:16px;border-color:${tcol(k)}">${k}</span><div><b class="dsp" style="font-size:24px">${TM[k][0]}</b><div class="gold" style="font-size:13px">${DNA[k].label}</div><div class="mut">Squad ${E.n}/${E.cf.max} · slots ${E.sl} · purse ${fm(E.purse)} · overseas ${E.o}/${E.cf.os} (${E.osl} slots)</div></div></div>
-  <div style="margin:8px 0">${gaps.map(r=>`<span class="tag" style="background:${PCOL[r.pr]};color:${r.pr==='MEDIUM'?'#222':'#fff'};border:0;margin:2px">${r.label}</span>`).join('')||'<span class="tag" style="background:#43a047;border:0">Squad covered</span>'}</div>
-  <div style="font-size:13px"><b>Top targets:</b> ${top.map(x=>x.p.name+' ('+(PSH[eff(x.p.sr).p]||'?')+')').join(', ')||'—'}</div><div style="font-size:13px"><b>Recent purchases:</b> ${rec.join(', ')||'none yet'}</div><button class="btn" style="margin-top:8px" onclick="ft.sc='${k}';ScoutView()">Open report</button></div>`}).join('')}</div>`;return}
- const k=ft.sc,E=evalTeam(k),SL=shortlist(k,E),sh={CRITICAL:.5,HIGH:.3,MEDIUM:.2},bp=p=>{const n=E.rows.filter(r=>r.pr===p).length;return n&&sh[p]?E.avail*sh[p]:0};
- $('#v').innerHTML=`<div style="display:flex;gap:6px;overflow:auto"><button class="btn s" onclick="ft.sc=null;ScoutView()">← All franchises</button>${Object.keys(TM).map(y=>`<button class="btn ${y===k?'':'s'}" onclick="ft.sc='${y}';ScoutView()">${y}</button>`).join('')}</div>
- <h2 style="margin:10px 0;color:${tcol(k)}">${TM[k][0]}: squad needs</h2><div class="card" style="display:flex;gap:18px;flex-wrap:wrap"><div><div class="big">${E.n}/${E.cf.max}</div>squad</div><div><div class="big">${E.sl}</div>slots left</div><div><div class="big gold">${fm(E.purse)}</div>purse</div><div><div class="big">${E.o}/${E.cf.os}</div>overseas (${E.osl} slots)</div><div><div class="big">${fm(Math.round(E.per))}</div>avg per slot</div></div>
- <h3 style="margin:12px 0 6px">Squad needs</h3><div class="card sc"><table><tr><th>Role</th><th>Current</th><th>Target</th><th>Remaining need</th><th>Priority</th></tr>${E.rows.map(r=>`<tr><td>${r.label}</td><td>${f1(r.cur)}</td><td>${f1(r.tg)}</td><td>${f1(r.need)}</td><td>${pill(r.pr)}</td></tr>`).join('')}</table></div>
- <div class="mut" style="margin:6px 0;font-size:13px">Budget available: ${['CRITICAL','HIGH','MEDIUM'].map(p=>pill(p)+' '+fm(Math.round(bp(p)))).join(' &nbsp; ')} (shares of ${fm(Math.round(E.avail))} after reserving the minimum squad)</div>
- <h3 style="margin:12px 0 6px">Initial scouting priorities</h3><div class="card">${E.pf.map(q=>`<div>${q.lv==='N'?'🚫':q.open?'🎯':'✅'} ${q.label}${q.lv==='N'?' (low priority)':' — have '+q.have+' of '+q.min+(q.open?' (open)':' (filled)')}</div>`).join('')}</div>
- <h3 style="margin:12px 0 6px">Recommended targets (from the unsold auction pool)</h3><div class="card sc"><table><tr><th>Priority</th><th>Player</th><th>Role</th><th>Nationality</th><th>Base Price</th><th>Team Fit</th></tr>${SL.map(x=>`<tr><td>${x.pr} · ${x.lab}</td><td><b>${x.p.name}</b><div class="mut" style="font-size:11px;white-space:normal">${reasonOf(x)}</div></td><td>${PSH[eff(x.p.sr).p]||'?'}</td><td>${x.p.country}</td><td>${fm(x.p.res)}</td><td>${fitLb(x.r.S)}</td></tr>`).join('')||'<tr><td colspan="6">No eligible targets (no slots, purse or overseas slots left).</td></tr>'}</table></div>
- <h3 style="margin:12px 0 6px">Recent purchases</h3><div class="card">${(S?S.tm[k].sq.slice(-5):[]).map(id=>`<div>${nm(P(id))} <span class="gold">${fm(S.res[id].price)}</span> <span class="mut">${PSH[eff(id).p]||''}</span></div>`).join('')||'<span class="mut">None yet.</span>'}</div>`}
+function ScoutView(){view='scout';if(!S)return Home();
+ $('#v').innerHTML=`<h2 style="margin-bottom:10px">All Franchises Live Status</h2><div style="overflow-x:auto"><table><thead><tr><th>Team Name</th><th>Purse Left</th><th>Slot Left</th><th>Indian Slot</th><th>Overseas Slot</th></tr></thead><tbody>${Object.keys(TM).map(k=>{const x=slotsOf(tot(k),osn(k),S.cfg.max,S.cfg.os);
+  return`<tr><td><b style="color:${tcol(k)}">${k}</b>${k===S.cfg.team?' ★':''}</td><td class="gold">${fm(S.tm[k].purse)}</td><td>${Math.max(0,S.cfg.max-tot(k))}</td><td>${x.dm}</td><td>${x.os}</td></tr>`}).join('')}</tbody></table></div>`}
 
 function migrate(){S.v=3;S.auto=true;S.autoH=false;S.cs=Math.max(0,setsList().findIndex(c=>S.q.some(id=>P(id).code===c&&!S.res[id])));S.unl=S.cs;S.cur=null;S.hist=[];startP();save()}
 if(S&&S.v===2)migrate();
