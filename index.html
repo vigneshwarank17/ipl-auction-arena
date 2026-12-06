@@ -51,6 +51,21 @@ th{color:var(--mut);cursor:pointer;position:sticky;top:0;background:var(--bg2)}t
 .dk-b{display:flex;gap:8px;flex:1}.dk-b .btn{flex:1}.dk-b .btn{min-height:52px;padding:8px 16px;font-size:20px}.dk-bid{background:linear-gradient(#52e39a,var(--ok));color:#032014}
 @media(max-width:480px){.dock{flex-wrap:wrap}.dk-b{width:100%}.dk-b .btn{flex:1;font-size:18px;padding:8px 6px}.dk-p{font-size:26px}}
 .pc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+/* responsive layout pass (CSS only) */
+@media(min-width:1600px){main{max-width:1480px}}
+@media(max-width:820px){
+ nav{flex-wrap:wrap;overflow:visible;position:static;padding:8px 10px;gap:4px}
+ nav b{flex:1 0 100%;margin:0 0 2px;font-size:20px;white-space:normal}
+ nav button{flex:1 1 22%;min-height:40px;padding:8px 4px;text-align:center}
+ main{padding:12px 12px 16px}
+ .dock~.log{max-height:150px}
+}
+@media(max-width:480px){
+ .g5{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+ .pname{font-size:clamp(28px,9vw,34px)}.price{font-size:clamp(40px,13vw,56px)}
+ .ann{font-size:17px;padding:6px 12px}.dock{margin-top:8px}
+}
+@media(max-height:820px) and (max-width:480px){.btn{padding:8px 12px}}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
 <script>
