@@ -46,6 +46,10 @@ th{color:var(--mut);cursor:pointer;position:sticky;top:0;background:var(--bg2)}t
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:10px}.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.stats b{display:block;font:800 22px 'Barlow Condensed'}.stats span{font-size:11px;color:var(--mut)}
 .stage>*{min-width:0}.pname{overflow-wrap:anywhere}
 @media(max-width:480px){.stage .photo{width:60px;height:60px;font-size:24px}.stage .pname{font-size:30px}}
+.dock{position:sticky;bottom:0;z-index:6;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px -4px 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:#070d1ff2;border:2px solid var(--gold);border-radius:12px;box-shadow:0 -6px 20px #0008}
+.dk-i{min-width:0;flex:1}.dk-n{font:800 18px/1.05 'Barlow Condensed';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dk-p{font:800 30px/1 'Barlow Condensed'}.dk-l{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-b{display:flex;gap:8px;flex:none}.dk-b .btn{min-height:52px;padding:8px 16px;font-size:20px}.dk-bid{background:linear-gradient(#52e39a,var(--ok));color:#032014}
+@media(max-width:480px){.dock{flex-wrap:wrap}.dk-b{width:100%}.dk-b .btn{flex:1;font-size:18px;padding:8px 6px}.dk-p{font-size:26px}}
 .pc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
@@ -168,6 +172,7 @@ let lt=0;function loop(){if(!S||S.phase!=='bid')return;const c=S.cur;if(!c||c.st
  for(const k in c.ai){const a=c.ai[k];if(k===c.by||n<a.at)continue;if(k===S.cfg.team&&(!S.cfg.allAI||c.passed))continue;if(!can(k,p,np)||!stillIn(k,c,np))continue;if(!best||a.at<c.ai[best].at)best=k}
  if(best&&bid(best))return;
  if(++lt%8===0)save();const an=$('#ann');if(an&&view==='auction'&&!c.bg){const t=announce(c);if(an.textContent!==t)an.textContent=t}
+ const e2=$('#tmr2');if(e2&&view==='auction')e2.textContent=c.t.toFixed(1)+'s';
  const e=$('#tmr');if(e&&view==='auction'){e.textContent=c.t.toFixed(1)+'s';e.style.color=c.t<3?'var(--bad)':''}}
 setInterval(loop,250);
 function beep(f,d){try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
@@ -214,6 +219,11 @@ function announce(c){const p=P(c.id),n=S.cs+1;
 const annBar=c=>`<div class="ann" id="ann" aria-live="polite">${announce(c)}</div>`;
 function statBar(){const st=stats(),ids=setIds(Math.min(S.cs,setsList().length-1)),dn=ids.filter(x=>S.res[x]).length;
  return`<div class="stats">${[['Total players',D.length],['Processed',st.sold.length+st.un.length],['Sold',st.sold.length],['Unsold',st.un.length],['Remaining',st.rem],['Set progress',dn+'/'+ids.length],['Total spent',fm(st.spend)]].map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div>`}
+// BID uses the same tryBid() as the franchise card button, so every existing check still applies
+function dock(c,p,by,np,live,res){const me=S.cfg.team,ok=live&&!c.passed&&rem(c)>0&&can(me,p,np)&&(S.manual||!S.cfg.allAI);
+ return`<div class="dock"><div class="dk-i"><div class="dk-n">${nm(p).toUpperCase()}</div><div class="dk-p gold" id="dkp">${fm(c.price)}</div>
+ <div class="dk-l">${res?(c.st==='SOLD'?'Sold to <b style="color:'+tcol(by)+'">'+by+'</b>':'Unsold'):by?'Leading: <b style="color:'+tcol(by)+'">'+by+'</b>':'No bid yet'} · <span id="tmr2">${(live||c.st==='PAUSED'?Math.max(0,rem(c))/1000:0).toFixed(1)}s</span></div></div>
+ <div class="dk-b"><button class="btn dk-bid ${ok?'':'dis'}" onclick="tryBid('${me}')">BID ${fm(np)}</button><button class="btn s dk-skip ${live&&!c.passed?'':'dis'}" onclick="skipPass()">Skip / Pass</button></div></div>`}
 function Auction(){if(!S)return Home();const sets=setsList(),N=sets.length;
  const strip=()=>`<div style="display:flex;gap:6px;overflow:auto;padding-bottom:6px">${sets.map((x,ci)=>{const st=ci<S.cs||(ci===S.cs&&S.phase==='setdone')||S.phase==='done'?'done':ci===S.cs?'cur':ci<=S.unl?'next':'lock';return`<span class="tag" title="${st==='done'?'Completed':st==='cur'?'Current set':st==='next'?'Unlocked':'Locked'}" style="padding:4px 10px;${st==='cur'?'outline:2px solid var(--gold);color:var(--gold)':st==='done'?'color:var(--ok)':st==='next'?'':'opacity:.4'}">${x} ${st==='done'?'✓':st==='cur'?'●':st==='next'?'▸':'🔒'}</span>`}).join('')}</div>`;
  if(S.phase==='done'){$('#v').innerHTML=`${statBar()}<div class="card"><h2 class="gold">SET ${P(S.q[S.q.length-1]).set} COMPLETED</h2><h2>Auction round complete</h2><p>${stats().sold.length} sold, ${stats().un.length} unsold.</p><button class="btn" onclick="go('results')">See results</button> <button class="btn s" onclick="round2()" ${stats().un.length?'':'disabled'}>Second round for unsold</button></div><h3 style="margin:14px 0 6px">All ${N} sets completed</h3>${strip()}`;return}
@@ -232,11 +242,11 @@ function Auction(){if(!S)return Home();const sets=setsList(),N=sets.length;
  <div class="card"><div><span class="tag" style="${live?'color:var(--ok)':c.st==='SOLD'?'color:var(--gold)':c.st==='UNSOLD'?'color:var(--bad)':''}">Status: ${c.st}${c.passed&&!res?' · you passed':''}</span></div>
  <div class="mut" style="margin-top:6px">${c.st==='SOLD'?'Sold to <b style="color:'+tcol(by)+'">'+TM[by][0]+'</b>':c.st==='UNSOLD'?'No bids. Player unsold.':by?'Highest bidder: <b style="color:'+tcol(by)+'">'+TM[by][0]+'</b>':c.st==='UPCOMING'?'Waiting for bidding to open.':'No bid yet. Opening at base price.'}</div><div class="price">${fm(c.price)}</div>
  <div style="display:flex;justify-content:space-between"><div>${res?'Final price':'Next bid <b class="gold">'+fm(np)+'</b>'}</div><div class="dsp" style="font-size:40px" id="tmr">${(live||c.st==='PAUSED'?Math.max(0,rem(c))/1000:res?0:c.t).toFixed(1)}s</div></div>
- <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)}${B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')}${B('Skip / Pass','skipPass()',live&&!c.passed,1)}${B('Next Player ▸','nextPlayer()',res)}</div>
- <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${B('↶ Undo','undo()',true)}${B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}${B(S.manual?'Manual: all teams':'Manual: '+S.cfg.team+' only','S.manual=!S.manual;paint()',true)}${B('Auto-advance: '+(S.auto?'on':'off'),'S.auto=!S.auto;save();paint()',true)}${B(S.cfg.allAI?'Mode: Automatic bidding':'Mode: Manual + Auto','setMode()',true)}${B(S.scout?'Scouting panel: on':'Scouting panel: off','S.scout=!S.scout;save();paint()',true)}</div>
+ <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)}${B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')}${B('Next Player ▸','nextPlayer()',res)}</div>
+ <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}</div>
  <div class="log" style="margin-top:8px"><b>Bids on this player</b><div>${Object.keys(last).map(k=>`<span class="tag" style="border-color:${tcol(k)};margin:2px">${k} ${fm(last[k])}</span>`).join('')||'<span class="mut">No bids</span>'}</div><b>Bid history</b>${c.bids.slice(0,8).map(b=>`<div><b style="color:${tcol(b[0])}">${b[0]}</b> ${fm(b[1])}</div>`).join('')||'<div class="mut">—</div>'}</div></div></div>
  <div class="grid g5" style="margin-top:8px">${Object.keys(TM).map(k=>{const t=S.tm[k],ok=live&&rem(c)>0&&(S.manual||(!S.cfg.allAI&&!c.passed&&k===S.cfg.team))&&can(k,p,np);const sl=slotsOf(tot(k),osn(k),S.cfg.max,S.cfg.os);return`<div class="tm ${by===k?'hi':''}" style="--c:${tcol(k)}"><b class="dsp" style="font-size:22px">${k}</b>${k===S.cfg.team?' ⭐ YOU':' 🤖'}<div class="gold dsp" style="font-size:22px">${fm(t.purse)}</div><div class="mut">${tot(k)}/${S.cfg.max} · OS ${osn(k)}/${S.cfg.os}</div><div class="mut" style="font-size:12px">Slots ${sl.sl} · OS ${sl.os} · Dom ${sl.dm}</div><button class="btn ${ok?'':'dis'}" onclick="tryBid('${k}')">BID ${fm(np)}</button></div>`}).join('')}</div>
- ${S.scout?panelHTML(p):''}<div class="card log" style="margin-top:12px"><b>Live notifications</b>${S.log.slice(0,12).map(l=>`<div>${l}</div>`).join('')}</div>`;
+ ${S.scout?panelHTML(p):''}<div class="card log" style="margin-top:12px"><b>Live notifications</b>${S.log.slice(0,12).map(l=>`<div>${l}</div>`).join('')}</div>${dock(c,p,by,np,live,res)}`;
  $('#v').innerHTML=c.bg?bgView(c,p,res,hdr(pos),strip()):full}
 function bgView(c,p,res,h,st){const r=S.res[c.id],fcr=l=>l>=100?'₹'+(l/100).toFixed(2).replace(/\.00$/,'')+' Crore':'₹'+l+' Lakh';
  const out=res?(r.st==='sold'?`<h1 class="dsp" style="font-size:clamp(34px,7vw,64px);color:${tcol(r.team)}">PLAYER SOLD!</h1><p style="font-size:18px">Player: <b>${nm(p)}</b></p><p style="font-size:18px">Winning Franchise: <b style="color:${tcol(r.team)}">${TM[r.team][0]}</b></p><p style="font-size:18px">Final Winning Price: <b class="gold">${fcr(r.price)}</b></p>`:`<h1 class="dsp" style="font-size:clamp(34px,7vw,64px);color:var(--bad)">PLAYER UNSOLD</h1><p style="font-size:18px"><b>${nm(p)}</b> received no bids.</p>`):`<span class="tag">Status: ${c.st==='PAUSED'?'PAUSED':'LIVE'}</span><h1 class="dsp" style="font-size:clamp(34px,7vw,64px);margin:14px 0 4px">AUCTION IN PROGRESS</h1><div class="mut" style="font-size:18px">Other franchises are bidding...</div>`;
@@ -502,6 +512,7 @@ function ScoutView(){view='scout';
 
 function migrate(){S.v=3;S.auto=true;S.autoH=false;S.cs=Math.max(0,setsList().findIndex(c=>S.q.some(id=>P(id).code===c&&!S.res[id])));S.unl=S.cs;S.cur=null;S.hist=[];startP();save()}
 if(S&&S.v===2)migrate();
+if(S){S.cfg.allAI=false;S.manual=false;S.scout=false;S.auto=true}
 if(repairQueue())setTimeout(()=>warn('Your saved auction was in list order. Players not yet auctioned are now shuffled within their sets.',1),0);
 if(S&&S.tm&&S.tm.MI.start===3260){S.tm.MI.start=3025;S.tm.MI.purse-=235;if(S.cur&&S.cur.ai)delete S.cur.ai.MI;save();
  if(S.tm.MI.purse<0)setTimeout(()=>warn('This saved auction has MI spending above the corrected ₹30.25 Cr purse. Please start a new auction.'),0)}
