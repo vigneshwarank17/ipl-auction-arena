@@ -370,7 +370,7 @@ img[src^="data:image/webp"]{border-radius:50%!important;object-fit:cover!importa
 .tsh::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--sc)}
 .tsh h3{font-size:20px;letter-spacing:.07em}
 .tcount{padding:1px 10px;border-radius:99px;background:rgba(255,255,255,.07);font:700 13px Barlow,system-ui,sans-serif;color:var(--mut)}
-.tcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:start}
+.tcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
 .tc{padding:8px 12px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
 .tc h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:800 16px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.05em}
 .tc h4 .dot{width:8px;height:8px;border-radius:50%;background:var(--k)}
@@ -385,6 +385,14 @@ img[src^="data:image/webp"]{border-radius:50%!important;object-fit:cover!importa
 .ov{margin-left:4px;font-size:.8em;font-style:normal;line-height:1}
 .tempty{padding:22px 14px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}
 @media(max-width:560px){.tv .tms{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ts{padding:7px 9px}.ts b{font-size:19px}.ts span{font-size:12px}.tv .tmh h2{font-size:22px}.tv .grid.g4{grid-template-columns:repeat(3,minmax(0,1fr))}.tcats{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){
+ .tv .tms{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .ts.w2{grid-column:auto}.ts b.r{font-size:16px;line-height:1.35}
+ .tv .grid.g4{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .tv .grid.g4>.card .mut{font-size:12px;line-height:1.25}
+ .tv .grid.g4>.card{padding:8px 8px 8px 14px}
+}
+@media(max-width:560px){.tv .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tv .grid.g4>.card{padding:7px 6px 7px 11px}.tv .grid.g4>.card .big{font-size:20px}.tv .grid.g4>.card .mut{font-size:11.5px;line-height:1.2;overflow-wrap:anywhere}.tv .grid.g4>.card::before{width:3px}}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
 <script>
