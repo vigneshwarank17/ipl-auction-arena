@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>IPL 2027 Auction Arena</title>
+<meta name="description" content="Interactive IPL 2027 auction simulator. Pick a franchise, bid against AI teams and build your squad within budget. Unofficial fan-made project.">
 <meta name="theme-color" content="#060b1d"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -393,6 +394,208 @@ img[src^="data:image/webp"]{border-radius:50%!important;object-fit:cover!importa
  .tv .grid.g4>.card{padding:8px 8px 8px 14px}
 }
 @media(max-width:560px){.tv .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tv .grid.g4>.card{padding:7px 6px 7px 11px}.tv .grid.g4>.card .big{font-size:20px}.tv .grid.g4>.card .mut{font-size:11.5px;line-height:1.2;overflow-wrap:anywhere}.tv .grid.g4>.card::before{width:3px}}
+
+/* =====================================================================
+   HOMEPAGE REDESIGN (presentation only). Every selector is prefixed hp-
+   and only the home view uses them. Auction, voice and data are untouched.
+   ===================================================================== */
+:root{--hpg:linear-gradient(180deg,#ffd266,#f2a21a)}
+.hp{color:var(--ink)}
+.hp-sec{margin-top:clamp(44px,7vw,84px);scroll-margin-top:84px}
+.hp-sh{max-width:64ch;margin-bottom:22px}
+.hp-sh h2{font-size:clamp(30px,5vw,46px);line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.hp-sh p{margin:10px 0 0;color:var(--mut);font-size:16px}
+.hp-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--gold);background:rgba(242,183,58,.1);border:1px solid rgba(242,183,58,.28)}
+.hp-ico.bl{color:var(--blue2);background:rgba(47,123,255,.12);border-color:rgba(106,165,255,.32)}
+
+/* ---------- navigation ---------- */
+nav.hp-nav{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;padding:0 20px;min-height:64px;position:sticky;top:0;z-index:50;overflow:visible}
+nav.hp-nav b{flex:1 1 auto;margin:0 12px 0 0;cursor:pointer;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.hp-nav .hp-panel{display:flex;align-items:center;gap:2px;margin-left:auto}
+nav.hp-nav .hp-links{display:flex}
+nav.hp-nav .hp-links a{display:flex;align-items:center;height:64px;padding:0 13px;color:var(--mut);font:600 14px Barlow,system-ui,sans-serif;text-decoration:none;transition:color .15s,background .15s}
+nav.hp-nav .hp-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+nav.hp-nav .hp-more{position:relative}
+nav.hp-nav .hp-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;height:64px;padding:0 13px;color:var(--mut);font:600 14px Barlow,system-ui,sans-serif}
+nav.hp-nav .hp-more summary::-webkit-details-marker{display:none}
+nav.hp-nav .hp-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+nav.hp-nav .hp-more summary:hover,nav.hp-nav .hp-more[open] summary{color:var(--ink)}
+nav.hp-nav .hp-drop{position:absolute;right:0;top:calc(100% - 8px);min-width:220px;display:grid;gap:2px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#0a1230;box-shadow:0 26px 50px -20px #000}
+nav.hp-nav .hp-drop button{height:44px;padding:0 12px;border-radius:8px;justify-content:flex-start;background:none;color:var(--ink)}
+nav.hp-nav .hp-drop button::after{display:none}
+nav.hp-nav .hp-drop button:hover{background:var(--bg3)}
+nav.hp-nav .hp-cta{margin-left:8px;display:inline-flex;align-items:center;flex:none;height:42px;padding:0 18px;border-radius:10px;background:var(--hpg);color:#1a1000;font:800 17px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 8px 22px -10px rgba(242,162,26,.9);transition:transform .15s,box-shadow .2s}
+nav.hp-nav .hp-cta:hover{box-shadow:0 12px 28px -8px rgba(242,162,26,1);transform:translateY(-1px)}
+nav.hp-nav .hp-cta:active{transform:scale(.97)}
+nav.hp-nav button.hp-burger{display:none;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg3);color:var(--ink);cursor:pointer}
+nav.hp-nav button.hp-burger::before,nav.hp-nav button.hp-burger::after{display:none}
+@media(max-width:900px){
+ nav.hp-nav{padding:0 12px;min-height:58px;gap:6px}
+ nav.hp-nav b{font-size:17px;letter-spacing:.05em;margin-right:0;gap:10px}
+ nav.hp-nav b::before{width:32px;height:32px}
+ nav.hp-nav .hp-panel{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:8px 12px 14px;background:#060b1d;border-bottom:1px solid var(--line);box-shadow:0 26px 40px -20px #000;max-height:calc(100vh - 58px);overflow:auto}
+ nav.hp-nav.open .hp-panel{display:flex}
+ nav.hp-nav .hp-links{display:grid}
+ nav.hp-nav .hp-links a{height:48px;border-radius:10px}
+ nav.hp-nav .hp-more summary{height:48px;border-radius:10px}
+ nav.hp-nav .hp-drop{position:static;min-width:0;margin-top:4px;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none;background:rgba(255,255,255,.02)}
+ nav.hp-nav .hp-cta{margin-left:0;height:40px;padding:0 14px;font-size:16px}
+ nav.hp-nav button.hp-burger{display:inline-grid}
+}
+@media(max-width:560px){nav.hp-nav b{font-size:15px;letter-spacing:.04em;white-space:normal;line-height:1.05;gap:8px}nav.hp-nav .hp-cta{padding:0 12px;font-size:15px}}
+
+/* ---------- hero ---------- */
+.hp-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:22px;scroll-margin-top:84px;
+ background:radial-gradient(900px 420px at 78% 110%,rgba(47,123,255,.3),transparent 66%),linear-gradient(180deg,#070d24,#040815 72%);
+ box-shadow:0 30px 70px -40px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+.hp-lights{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hp-lights i{position:absolute;top:-12%;width:34%;height:125%;background:linear-gradient(180deg,rgba(150,190,255,.22),transparent 80%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0}
+.hp-lights i:nth-child(1){left:0;transform:rotate(-17deg)}
+.hp-lights i:nth-child(2){left:34%;transform:rotate(3deg);opacity:.6}
+.hp-lights i:nth-child(3){right:-3%;transform:rotate(18deg)}
+.hp-field{position:absolute;left:50%;bottom:-62%;width:170%;aspect-ratio:2/1;transform:translateX(-50%);border-radius:50%;z-index:-1;pointer-events:none;
+ border:1px solid rgba(106,165,255,.28);box-shadow:inset 0 0 0 48px rgba(47,123,255,.03),inset 0 0 0 49px rgba(106,165,255,.14),inset 0 0 0 110px rgba(47,123,255,.02)}
+.hp-hero-in{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(26px,5vw,64px)}
+@media(max-width:900px){.hp-hero-in{grid-template-columns:minmax(0,1fr)}}
+.hp-kicker{display:inline-block;margin:0 0 16px;padding:5px 13px;border:1px solid rgba(242,183,58,.42);border-radius:99px;background:rgba(242,183,58,.08);color:#ffd98a;font:600 13px Barlow,system-ui,sans-serif}
+.hp-h1{font-size:clamp(40px,5.6vw,88px);line-height:.9;text-transform:uppercase;letter-spacing:.01em}
+.hp-h1 span{display:block}
+.hp-h1 .hp-g{background:var(--hpg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hp-lead{max-width:52ch;margin:18px 0 0;font-size:clamp(16px,2vw,19px);color:#c4d0f2}
+.hp-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hp-b{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:12px;border:1px solid transparent;font:800 20px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+.hp-b1{background:var(--hpg);color:#1a1000;box-shadow:0 0 0 1px rgba(255,214,120,.5),0 12px 34px -10px rgba(242,162,26,.75)}
+.hp-b1:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #ffd978,0 18px 44px -10px rgba(242,162,26,.95)}
+.hp-b2{background:rgba(47,123,255,.1);border-color:rgba(106,165,255,.5);color:#d7e5ff}
+.hp-b2:hover{background:rgba(47,123,255,.22);border-color:var(--blue2)}
+.hp-b3{background:var(--bg3);border-color:var(--line);color:var(--ink)}
+.hp-b3:hover{border-color:var(--gold)}
+.hp-b:active{transform:scale(.98)}
+@media(max-width:520px){.hp-b{flex:1 1 100%}}
+.hp-note{margin:16px 0 0;color:var(--mut);font-size:14px}
+.hp-stage{position:relative;min-height:500px}
+.hp-lc{position:absolute;left:50%;top:50%;width:min(300px,82%);padding:16px 18px;border-radius:16px;border:1px solid var(--line);
+ background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 50%),#0f1a3d;box-shadow:0 26px 50px -24px #000;
+ transform:translate(-50%,-50%) translate(var(--tx),var(--ty)) rotate(var(--r));animation:hpFan .9s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d)}
+.hp-lc:nth-child(3){border-color:rgba(242,183,58,.6);box-shadow:0 0 0 1px rgba(242,183,58,.25),0 26px 50px -24px #000}
+@keyframes hpFan{from{transform:translate(-50%,-50%) rotate(0);opacity:0}}
+.hp-lc-h{display:flex;gap:12px;align-items:center}
+.hp-av{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;border:3px solid var(--gold);background:var(--bg2);font:800 19px 'Barlow Condensed',Impact,sans-serif}
+.hp-lc-h strong{display:block;font:800 24px/1.05 'Barlow Condensed',Impact,sans-serif;overflow-wrap:anywhere}
+.hp-lc-h small{display:block;margin-top:2px;color:var(--mut);font-size:13px}
+.hp-lc-f{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);color:var(--mut);font-size:13px}
+.hp-lc-f b{font:800 28px/1 'Barlow Condensed',Impact,sans-serif;color:var(--gold)}
+.hp-cap{position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;color:var(--mut);font-size:13px}
+@media(max-width:900px){.hp-stage{min-height:480px}}
+@media(max-width:420px){.hp-lc{--tx:0px!important}}
+@media(prefers-reduced-motion:reduce){.hp-lc{animation:none}}
+
+/* ---------- highlights ---------- */
+.hp-hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;border:1px solid var(--line);border-radius:16px;background:rgba(13,22,48,.72);overflow:hidden}
+.hp-hl>div{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-left:1px solid var(--line)}
+.hp-hl>div:first-child{border-left:0}
+.hp-hl b{display:block;font:800 26px/1 'Barlow Condensed',Impact,sans-serif}
+.hp-hl b+span{display:block;margin-top:5px;color:var(--mut);font-size:14px;line-height:1.35}
+@media(max-width:1000px){.hp-hl{grid-template-columns:repeat(2,minmax(0,1fr))}.hp-hl>div:nth-child(3){border-left:0}.hp-hl>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:560px){.hp-hl{grid-template-columns:minmax(0,1fr)}.hp-hl>div{border-left:0!important}.hp-hl>div+div{border-top:1px solid var(--line)}}
+
+/* ---------- how to play ---------- */
+.hp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hp-step{position:relative;padding:26px 22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(47,123,255,.09),transparent 60%),var(--bg2)}
+.hp-step+.hp-step::before{content:"";position:absolute;left:-14px;top:50%;width:11px;height:11px;border-top:2px solid var(--gold);border-right:2px solid var(--gold);transform:translateY(-50%) rotate(45deg)}
+.hp-n{position:absolute;right:18px;top:14px;font:800 68px/1 'Barlow Condensed',Impact,sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(242,183,58,.5)}
+.hp-step h3{font-size:25px;line-height:1.05;text-transform:uppercase;margin:20px 0 8px}
+.hp-step p{margin:0;color:var(--mut)}
+@media(max-width:900px){.hp-steps{grid-template-columns:minmax(0,1fr)}.hp-step+.hp-step::before{display:none}}
+
+/* ---------- features ---------- */
+.hp-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hp-fc{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);transition:border-color .2s}
+.hp-fc:hover{border-color:rgba(106,165,255,.55)}
+.hp-fc h3{font-size:22px;margin:14px 0 6px}
+.hp-fc p{margin:0;color:var(--mut);font-size:14.5px}
+@media(max-width:900px){.hp-fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hp-fg{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- static preview ---------- */
+.hp-pv{border:1px solid var(--line);border-radius:22px;padding:clamp(14px,3vw,28px);background:radial-gradient(700px 300px at 20% 0,rgba(47,123,255,.16),transparent 70%),#080f26}
+.hp-pvtag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;background:rgba(242,183,58,.1);border:1px dashed rgba(242,183,58,.6);color:#ffd98a;font:600 13px Barlow,system-ui,sans-serif}
+.hp-pvg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.hp-pvg{grid-template-columns:minmax(0,1fr)}}
+.hp-lot,.hp-room{padding:20px 22px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);user-select:none}
+.hp-lot{border-top:4px solid var(--gold)}
+.hp-lot-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hp-chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--bg3);border:1px solid var(--line);font-size:12px;font-weight:600}
+.hp-tm{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.hp-tm b{font:800 24px/1 'Barlow Condensed',Impact,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.hp-lot-id{display:flex;gap:14px;align-items:center;margin-top:16px}
+.hp-lot-id .hp-av{width:64px;height:64px;font-size:24px}
+.hp-lot-id strong{display:block;font:800 clamp(30px,5vw,46px)/1 'Barlow Condensed',Impact,sans-serif;overflow-wrap:anywhere}
+.hp-lot-id small{display:block;margin-top:4px;color:var(--mut);font-size:14px}
+.hp-px{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;margin-top:18px}
+.hp-px small{display:block;color:var(--mut);font-size:13px}
+.hp-px b{font:800 clamp(40px,7vw,60px)/1 'Barlow Condensed',Impact,sans-serif;color:var(--gold)}
+.hp-px .b2{font-size:clamp(26px,4vw,34px);color:var(--ink)}
+.hp-ann{margin:16px 0 0;padding:8px 14px;border-left:4px solid var(--gold);background:var(--bg3);border-radius:6px;font:700 20px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.02em}
+.hp-bar{height:10px;margin-top:12px;border-radius:5px;background:var(--bg3);overflow:hidden}
+.hp-bar i{display:block;width:34%;height:100%;background:linear-gradient(90deg,var(--bad),var(--org))}
+.hp-sold{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.hp-sold strong{display:inline-block;padding:0 18px;border:4px solid var(--ok);border-radius:6px;color:var(--ok);font:800 40px/1.15 'Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;transform:rotate(-4deg)}
+.hp-sold span{color:var(--mut);font-size:13px}
+.hp-room h3{font-size:22px;letter-spacing:.04em}
+.hp-room>p{margin:4px 0 14px;color:var(--mut);font-size:14px}
+.hp-fr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.hp-ft{display:grid;justify-items:center;gap:4px;padding:10px 2px;border:1px solid var(--line);border-radius:12px;background:var(--bg3);font:700 13px Barlow,system-ui,sans-serif}
+.hp-ft.ld{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,183,58,.3)}
+.hp-lad{display:grid;gap:6px;margin-top:16px}
+.hp-lad div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:8px;background:var(--bg3);font-size:14px}
+.hp-lad div:first-child{border:1px solid var(--gold)}
+.hp-lad b{font:800 18px 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
+.hp-fake{margin-top:14px;display:grid;place-items:center;min-height:48px;border-radius:10px;background:linear-gradient(#52e39a,var(--ok));color:#032014;font:800 20px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;opacity:.55}
+
+/* ---------- about ---------- */
+.hp-ab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:20px;background:var(--bg2)}
+.hp-ab p{margin:0 0 12px;color:#c4d0f2}
+.hp-ab ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.hp-ab li{display:flex;gap:12px;align-items:flex-start;color:var(--mut);font-size:15px}
+.hp-ab li::before{content:"";flex:none;width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(242,183,58,.16)}
+@media(max-width:860px){.hp-ab{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- final call to action and setup ---------- */
+.hp-final{position:relative;overflow:hidden;text-align:center;padding:clamp(34px,7vw,76px) clamp(18px,4vw,40px);border-radius:22px;border:1px solid rgba(242,183,58,.4);
+ background:radial-gradient(620px 260px at 50% 0,rgba(242,183,58,.2),transparent 70%),linear-gradient(180deg,#101b42,#070d24)}
+.hp-final h2{font-size:clamp(34px,6.4vw,72px);line-height:.95;text-transform:uppercase}
+.hp-final p{max-width:52ch;margin:14px auto 26px;color:#c4d0f2;font-size:17px}
+.hp-setup{margin-top:34px}
+.hp-h2{font-size:clamp(28px,4.4vw,38px);line-height:1.05;margin:0 0 12px;scroll-margin-top:84px}
+.hp-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.hp-pk{appearance:none;display:grid;justify-items:center;gap:6px;padding:10px 2px;border-radius:12px;border:2px solid var(--line);background:var(--bg3);color:var(--ink);font:700 14px Barlow,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.hp-pk:hover{border-color:var(--blue2)}
+.hp-pk:active{transform:scale(.97)}
+.hp-pk[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(242,183,58,.16),transparent),var(--bg3);box-shadow:0 0 0 3px rgba(242,183,58,.2)}
+.hp-saved{margin-top:30px}
+
+/* ---------- footer ---------- */
+.hp-foot{margin-top:clamp(44px,7vw,84px);padding-top:30px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.hp-foot-b{display:flex;align-items:center;gap:12px;font:800 22px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.09em}
+.hp-foot-b::before{content:"";width:36px;height:36px;border-radius:10px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23f2b73a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='13'/%3E%3Cpath d='M8.5 6.5c5 5 5 14 0 19M23.5 6.5c-5 5-5 14 0 19' stroke-width='1.7'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#3b86ff,#12265c)}
+.hp-foot p{margin:12px 0 0;max-width:52ch;color:var(--mut);font-size:14.5px}
+.hp-fl{display:flex;flex-wrap:wrap;gap:6px 20px;align-content:flex-start}
+.hp-fl a{color:#c4d0f2;text-decoration:none;font-weight:600;padding:6px 0}
+.hp-fl a:hover{color:var(--gold)}
+.hp-copy{grid-column:1/-1;margin:0;padding:16px 0 4px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+@media(max-width:700px){.hp-foot{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- secondary info panel (opened from nav/footer links) ---------- */
+.hp-info{margin-top:clamp(30px,5vw,56px);padding-top:6px;scroll-margin-top:84px}
+.hp-info[hidden],.hp-info [hidden]{display:none!important}
+.hp-info .hp-sec{margin-top:22px}
+.hp-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.hp-tab{appearance:none;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);font:800 16px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:border-color .15s,background .15s}
+.hp-tab:hover{border-color:var(--blue2)}
+.hp-tab:active{transform:scale(.97)}
+.hp-tab[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(242,183,58,.16),transparent),var(--bg3)}
+.hp-tab.hp-x{margin-left:auto;color:var(--mut)}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
 <script>
@@ -608,14 +811,88 @@ function paint(){const N={home:'Home',auction:'Live Auction',db:'Players',teams:
 const val=validate();
 function stats(){const r=S?Object.entries(S.res):[];const sold=r.filter(x=>x[1].st==='sold'),un=r.filter(x=>x[1].st==='unsold');
  return{sold,un,spend:sold.reduce((a,x)=>a+x[1].price,0),rem:D.length-sold.length-un.length}}
-function Home(){const v=val,st=S?stats():{sold:[],un:[],spend:0,rem:282},cf=S?S.cfg:{};
- $('#v').innerHTML=`<div class="card" style="background:linear-gradient(120deg,#1b2f6b,#0a1228);padding:26px"><h1 class="dsp" style="font-size:clamp(40px,8vw,84px);line-height:.95">IPL 2027<br><span class="gold">Mini Auction Arena</span></h1>
- <p class="mut" style="max-width:60ch">Built on the 282 players of the 3 December 2026 auction list. Unofficial fan-made simulation, not an IPL or BCCI product. All rules below are adjustable simulation settings, not official IPL 2027 rules.</p>
- <div style="display:flex;gap:8px;flex-wrap:wrap">${S&&S.phase!=='done'?'<button class="btn" onclick="go(\'auction\')">Continue auction</button>':''}<button class="btn ${S?'s':''}" onclick="$(\'#setup\').scrollIntoView()">New auction</button></div></div>
- <div class="grid g4" style="margin-top:12px">${[['Players sold',st.sold.length],['Unsold',st.un.length],['Remaining',st.rem],['Total spent',fm(st.spend)]].map(a=>`<div class="card"><div class="big">${a[1]}</div><div class="mut">${a[0]}</div></div>`).join('')}</div>
- ${oldCleared?'<p class="mut" style="margin-top:14px">A saved auction from the earlier version was cleared because it had no retained squads.</p>':''}
- <h2 id="setup" style="margin:18px 0 8px">Set up a new auction</h2><div class="card"><div class="grid g4">
- <div><label>Your franchise<select id="c_team">${Object.keys(TM).map(k=>`<option value="${k}">${k} – ${TM[k][0]}</option>`).join('')}</select></label></div>
+// ---------- homepage (presentation only) ----------
+// Reuses the existing start(), go(), #setup form, stats() and S. No auction logic lives here.
+const HPI={
+ gavel:'<path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+ cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+ wallet:'<path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+ volume:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ chart:'<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ menu:'<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>'};
+const hpI=(k,z)=>`<svg viewBox="0 0 24 24" width="${z||22}" height="${z||22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HPI[k]}</svg>`;
+function hpMenu(o){const n=$('#nav');if(!n)return;n.classList.toggle('open',!!o);const b=n.querySelector('.hp-burger');if(b)b.setAttribute('aria-expanded',String(!!o))}
+function hpGo(id){hpMenu(false);const e=document.getElementById(id);if(!e)return;
+ if(e.closest('#hp-info'))return hpInfo(id);
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;e.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}
+// Secondary content (How to Play, Features, Preview, About) lives in #hp-info, hidden until a link asks for it
+function hpInfo(id){const w=$('#hp-info');if(!w)return;w.hidden=false;
+ w.querySelectorAll('.hp-sec').forEach(s=>{s.hidden=s.id!==id});
+ w.querySelectorAll('.hp-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===id)));
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;w.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}
+function hpInfoClose(){const w=$('#hp-info');if(w)w.hidden=true;const f=document.querySelector('.hp-foot');if(f)f.scrollIntoView({block:'end'})}
+// Start buttons take the visitor to the existing setup form (franchise + rules), whose own Start auction button calls start()
+function hpStart(){hpGo('setup');setTimeout(()=>{const t=$('#c_team');if(t)try{t.focus({preventScroll:true})}catch(e){}},600)}
+function hpSync(){const t=$('#c_team');if(!t)return;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===t.value)))}
+function hpPick(k){const t=$('#c_team');if(t){t.value=k;hpSync()}}
+// Landing navigation. The original app views stay reachable through the Game menu.
+function hpNav(){const N={auction:'Live Auction',db:'Players',teams:'Teams',xi:'Playing XI',scout:'Franchise Status',results:'Results',stats:'Statistics'},
+ L=[['hp-top','Home'],['hp-how','How to Play'],['hp-features','Features'],['hp-about','About']];
+ $('#nav').innerHTML=`<b class="hp-brand" role="link" tabindex="0" onclick="hpGo('hp-top')" onkeydown="if(event.key==='Enter')hpGo('hp-top')">IPL 2027 AUCTION ARENA</b>
+ <div class="hp-panel" id="hp-panel"><div class="hp-links">${L.map(l=>`<a href="#${l[0]}" onclick="hpGo('${l[0]}');return false">${l[1]}</a>`).join('')}</div>
+ <details class="hp-more"><summary>Game menu</summary><div class="hp-drop">${Object.keys(N).map(k=>`<button type="button" onclick="go('${k}')">${N[k]}</button>`).join('')}</div></details></div>
+ <a class="hp-cta" href="#setup" onclick="hpStart();return false">Start Auction</a>
+ <button type="button" class="hp-burger" aria-label="Menu" aria-expanded="false" aria-controls="hp-panel" onclick="hpMenu(!$('#nav').classList.contains('open'))">${hpI('menu',22)}</button>`}
+const hpPaintCore=paint;paint=function(){hpPaintCore();try{const n=$('#nav');if(n){const on=view==='home';n.classList.toggle('hp-nav',on);if(on)hpNav();else n.classList.remove('open')}}catch(e){}};
+const hpAv=p=>{const w=p.name.split(' ');return(w[0][0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
+function Home(){const st=S?stats():{sold:[],un:[],spend:0,rem:D.length},nT=Object.keys(TM).length,
+ pur=Object.values(CAP),top=['Ben Stokes','Deepak Chahar','Jake Fraser-McGurk'].map(n=>D.find(p=>p.name===n)||D[0]),lot=top[0],
+ stp=l=>l<100?10:l<300?25:50,b1=lot.res,b2=b1+stp(b1),b3=b2+stp(b2),
+ hl=[['flag',nT+' franchises','Each starts with its retained squad and the purse left after retentions.'],
+  ['gavel',D.length+' players','Spread across '+val.sets+' auction sets, shuffled inside each set.'],
+  ['cpu','9 AI rivals','Every other franchise bids by itself, at easy, normal or hard.'],
+  ['wallet','Purse limits','Purses run from '+fm(Math.min(...pur))+' to '+fm(Math.max(...pur))+' before the first bid.']],
+ steps=[['flag','Select your franchise','Choose the IPL franchise you want to control.'],
+  ['gavel','Enter the auction','Bid on your favourite players and compete with AI-controlled franchises.'],
+  ['users','Build your dream squad','Manage your purse, complete your squad and create a competitive team.']],
+ feats=[['clock','Live bidding with a countdown','Every player goes under the hammer with a running timer that resets on each new bid.'],
+  ['cpu','AI franchises','Rival teams bid with their own style, budget stretch and favoured roles.'],
+  ['sliders','You set the pace','Bid for your team while the AI handles the rest, switch everyone to automatic, pause or pass on a player.'],
+  ['volume','Optional auctioneer voice','Hear players, bids and Going once, Going twice read aloud with your browser voices, once you switch it on.'],
+  ['gavel','Sold and unsold calls','Each result appears as a full-screen SOLD or UNSOLD call, with the buyer and final bid for every sale.'],
+  ['wallet','Purse and squad rules','Bids are checked against your purse, squad size, overseas slots and the reserve needed to reach a minimum squad.'],
+  ['users','Playing XI','Pick your starting eleven and substitutes from the squad you have built.'],
+  ['search','Player and team explorer','Filter all '+D.length+' players and open any franchise to see its retained and bought players.'],
+  ['trophy','Results, stats and history','Review every sale, franchise spending and your past auctions, saved in this browser.']],
+ cont=S&&S.phase!=='done'?'<button type="button" class="hp-b hp-b3" onclick="go(\'auction\')">Continue auction</button>':'';
+ $('#v').innerHTML=`<div class="hp" id="hp-top">
+ <section class="hp-hero" id="hp-hero" aria-labelledby="hp-h1"><div class="hp-lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="hp-field" aria-hidden="true"></div>
+  <div class="hp-hero-in"><div>
+   <p class="hp-kicker">IPL 2027 Mini Auction Arena</p>
+   <h1 class="hp-h1" id="hp-h1"><span>Your team.</span><span>Your strategy.</span><span class="hp-g">Your auction.</span></h1>
+   <p class="hp-lead">Step into the IPL auction room. Build your dream squad, compete with AI franchises, manage your purse and experience the excitement of every bid.</p>
+   <div class="hp-btns"><button type="button" class="hp-b hp-b1" onclick="hpStart()">START YOUR AUCTION</button><button type="button" class="hp-b hp-b2" onclick="hpGo('hp-how')">HOW TO PLAY</button>${cont}</div>
+   <p class="hp-note">No sign-up needed. Your auction saves automatically in this browser.</p></div>
+   <div class="hp-stage" role="img" aria-label="Sample player cards from the auction list">
+    ${top.map((p,i)=>`<div class="hp-lc" style="--tx:${['-16%','14%','-4%'][i]};--ty:${['-150px','0px','150px'][i]};--r:${['-6deg','5deg','-2deg'][i]};--d:${[.05,.2,.35][i]}s"><div class="hp-lc-h"><span class="hp-av">${hpAv(p)}</span><div><strong>${nm(p)}</strong><small>${p.role} · ${p.country}</small></div></div><div class="hp-lc-f"><span>Base price</span><b>${fm(p.res)}</b></div></div>`).join('')}
+    <p class="hp-cap">Sample lots from the ${D.length}-player auction list</p></div></div></section>
+
+ <div class="hp-hl" aria-label="Game highlights">${hl.map(h=>`<div><span class="hp-ico">${hpI(h[0])}</span><div><b>${h[1]}</b><span>${h[2]}</span></div></div>`).join('')}</div>
+
+ <section class="hp-sec" id="hp-start"><div class="hp-final"><h2>Ready to own the auction?</h2><p>Pick your franchise, enter the auction room and build a squad that can dominate.</p>
+  <button type="button" class="hp-b hp-b1" onclick="hpStart()">START AUCTION NOW</button></div>
+  ${oldCleared?'<p class="mut" style="margin-top:14px">A saved auction from the earlier version was cleared because it had no retained squads.</p>':''}
+  ${S?`<div class="hp-saved"><h2 class="hp-h2">Your saved auction</h2><div class="grid g4">${[['Players sold',st.sold.length],['Unsold',st.un.length],['Remaining',st.rem],['Total spent',fm(st.spend)]].map(a=>`<div class="card"><div class="big">${a[1]}</div><div class="mut">${a[0]}</div></div>`).join('')}</div>${cont?'<div class="hp-btns">'+cont+'</div>':''}</div>`:''}
+  <div class="hp-setup"><h2 class="hp-h2" id="setup">Set up a new auction</h2><div class="card">
+  <div class="hp-picks" role="group" aria-label="Pick your franchise">${Object.keys(TM).map(k=>`<button type="button" class="hp-pk" data-k="${k}" aria-pressed="false" title="${TM[k][0]}" onclick="hpPick('${k}')">${tlogo(k,34)}<span>${k}</span></button>`).join('')}</div>
+  <div class="grid g4">
+ <div><label>Your franchise<select id="c_team" onchange="hpSync()">${Object.keys(TM).map(k=>`<option value="${k}">${k} – ${TM[k][0]}</option>`).join('')}</select></label></div>
  <div><label>Purse per team<input id="c_purse" value="From retained list" disabled></label></div>
  <div><label>Max squad<input id="c_max" type="number" value="25"></label></div><div><label>Min squad<input id="c_min" type="number" value="18"></label></div>
  <div><label>Max overseas<input id="c_os" type="number" value="8"></label></div><div><label>Bid step below ₹1 Cr (L)<input id="c_s1" type="number" value="10"></label></div>
@@ -623,8 +900,39 @@ function Home(){const v=val,st=S?stats():{sold:[],un:[],spend:0,rem:282},cf=S?S.
  <div><label>Countdown (seconds)<input id="c_t" type="number" value="8"></label></div>
  <div><label>AI difficulty<select id="c_d"><option>easy</option><option selected>normal</option><option>hard</option></select></label></div></div>
  <p class="mut">Every franchise starts with its retained squad and remaining purse. Player order is shuffled inside each set when you start.</p>
- <button class="btn" onclick="start()">Start auction</button> ${S?'<button class="btn s" onclick="S=null;localStorage.removeItem(\'ipl27\');paint()">Discard saved auction</button>':''}</div>
- ${S&&S.past.length?`<h2 style="margin:18px 0 8px">Auction history</h2><div class="card">${S.past.map(a=>`<div>${a}</div>`).join('')}</div>`:''}`}
+ <button class="btn" onclick="start()">Start auction</button> ${S?'<button class="btn s" onclick="S=null;localStorage.removeItem(\'ipl27\');paint()">Discard saved auction</button>':''}</div></div>
+ ${S&&S.past.length?`<h2 class="hp-h2" style="margin-top:30px">Auction history</h2><div class="card">${S.past.map(a=>`<div>${a}</div>`).join('')}</div>`:''}</section>
+
+ <div class="hp-info" id="hp-info" hidden><div class="hp-tabs" role="group" aria-label="More about the simulator">${[['hp-how','How to Play'],['hp-features','Features'],['hp-preview','Auction Preview'],['hp-about','About']].map(t=>`<button type="button" class="hp-tab" data-t="${t[0]}" aria-pressed="false" onclick="hpInfo('${t[0]}')">${t[1]}</button>`).join('')}<button type="button" class="hp-tab hp-x" onclick="hpInfoClose()">Close</button></div>
+ <section class="hp-sec" id="hp-how"><div class="hp-sh"><h2>How to play</h2><p>Three steps from the setup screen to a finished squad.</p></div>
+  <div class="hp-steps">${steps.map((s,i)=>`<div class="hp-step"><span class="hp-n" aria-hidden="true">${i+1}</span><span class="hp-ico">${hpI(s[0],24)}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('')}</div></section>
+
+ <section class="hp-sec" id="hp-features"><div class="hp-sh"><h2>Built for the auction room</h2><p>Everything below is already in the simulator.</p></div>
+  <div class="hp-fg">${feats.map(f=>`<div class="hp-fc"><span class="hp-ico bl">${hpI(f[0],24)}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></section>
+
+ <section class="hp-sec" id="hp-preview"><div class="hp-sh"><h2>Inside the auction room</h2><p>A look at the live auction screen with sample values. You bid for real once you start.</p></div>
+  <div class="hp-pv"><span class="hp-pvtag">Static preview with sample bids. This is not a live auction.</span>
+   <div class="hp-pvg" aria-hidden="true">
+    <div class="hp-lot"><div class="hp-lot-top"><span class="hp-chip">Set ${lot.code}</span><span class="hp-tm">Countdown <b>3.0s</b></span></div>
+     <div class="hp-lot-id"><span class="hp-av">${hpAv(lot)}</span><div><strong>${nm(lot)}</strong><small>${lot.role} · ${lot.country}</small></div></div>
+     <div class="hp-px"><div><small>Base price</small><b class="b2">${fm(b1)}</b></div><div><small>Current bid (sample)</small><b>${fm(b3)}</b></div></div>
+     <div class="hp-ann">Going once...</div><div class="hp-bar"><i></i></div>
+     <div class="hp-sold"><strong>SOLD</strong><span>The sold call appears like this at the end of each lot.</span></div></div>
+    <div class="hp-room"><h3>Franchise bidding area</h3><p>All ${nT} franchises can bid on each player.</p>
+     <div class="hp-fr">${Object.keys(TM).map((k,i)=>`<div class="hp-ft${i===5?' ld':''}">${tlogo(k,30)}<span>${k}</span></div>`).join('')}</div>
+     <div class="hp-lad"><div><span>Leading bid (sample)</span><b>${fm(b3)}</b></div><div><span>Previous bid (sample)</span><b>${fm(b2)}</b></div><div><span>Opening bid</span><b>${fm(b1)}</b></div></div>
+     <div class="hp-fake">BID</div></div></div></div></section>
+
+ <section class="hp-sec" id="hp-about"><div class="hp-sh"><h2>About the simulator</h2></div>
+  <div class="hp-ab"><div><p>Built on the ${D.length} players of the 3 December 2026 auction list. Unofficial fan-made simulation, not an IPL or BCCI product.</p><p>All rules in the setup screen are adjustable simulation settings, not official IPL 2027 rules.</p></div>
+   <ul><li>Every franchise starts with its retained squad and remaining purse.</li><li>Player order is shuffled inside each set when you start.</li><li>Your auction is saved in this browser, so you can continue later.</li></ul></div></section>
+
+ </div>
+
+ <footer class="hp-foot"><div><div class="hp-foot-b">IPL 2027 AUCTION ARENA</div><p>An unofficial, fan-made IPL auction simulator. Pick a franchise, bid against AI teams and build a squad within budget.</p></div>
+  <div class="hp-fl" role="navigation" aria-label="Footer">${[['hp-top','Home'],['hp-how','How to Play'],['hp-features','Features'],['hp-preview','Auction Preview'],['hp-about','About']].map(l=>`<a href="#${l[0]}" onclick="hpGo('${l[0]}');return false">${l[1]}</a>`).join('')}<a href="#setup" onclick="hpStart();return false">Start Auction</a></div>
+  <p class="hp-copy">© 2026 IPL 2027 Auction Arena. Unofficial fan-made simulation, not an IPL or BCCI product.</p></footer></div>`;
+ hpSync()}
 function start(){const g=i=>+$('#'+i).value,c={team:$('#c_team').value,purse:0,max:g('c_max'),min:g('c_min'),os:g('c_os'),s1:g('c_s1'),s2:g('c_s2'),s3:g('c_s3'),timer:g('c_t'),diff:$('#c_d').value};
  if(c.max>25||c.os>8)return warn('Maximum squad cannot exceed 25 and overseas cannot exceed 8.');
  if(c.min>c.max||c.timer<1||c.s1<1)return warn('Check settings: min squad must not exceed max squad.');
