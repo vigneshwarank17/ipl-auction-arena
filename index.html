@@ -511,7 +511,8 @@ function undo(){if(!S||!S.hist.length)return warn('Nothing to undo.');const c=S.
 function aiMax(tc,p){return fitPlayer(tc,p,evalTeam(tc)).V}
 let lt=0;function loop(){if(!S||S.phase!=='bid')return;const c=S.cur;if(!c||c.st!=='LIVE')return;
  if(!c.dl)resetClock(c);if(!c.ai)initAI(c);const r=rem(c);c.t=Math.max(0,r/1000);
- if(r<=0){if(!finish(!!c.by))c.dl=Date.now()+2000;return}
+ const wait=vClose(c,r);
+ if(r<=0){if(wait){const z=$('#tmr');if(z&&view==='auction')z.textContent='0.0s';return}if(!finish(!!c.by))c.dl=Date.now()+2000;return}
  const p=P(c.id),np=nextP(),n=Date.now();let best=null;
  for(const k in c.ai){const a=c.ai[k];if(k===c.by||n<a.at)continue;if(k===S.cfg.team&&(!S.cfg.allAI||c.passed))continue;if(!can(k,p,np)||!stillIn(k,c,np))continue;if(!best||a.at<c.ai[best].at)best=k}
  if(best&&bid(best))return;
@@ -534,7 +535,13 @@ function vSpeak(text,kind,rest=[]){vHush();const tok=vTok;vKind=kind;vQ=rest;
   if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1;u.pitch=1;
   const done=()=>{if(tok!==vTok)return;clearTimeout(vTimer);vKind='';const q=vQ,n=q.shift();if(n)vSpeak(n[0],n[1],q)};
   u.onend=u.onerror=done;try{synth.speak(u)}catch(e){vKind='';vQ=[];return}vTimer=setTimeout(done,10000)},60)}
-const vAmt=l=>l>=100?+(l/100).toFixed(2)+' crore':l+' lakh';
+const V1='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),V10='x x twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const vNum=n=>n<20?V1[n]:n<100?V10[n/10|0]+(n%10?' '+V1[n%10]:''):V1[n/100|0]+' hundred'+(n%100?' and '+vNum(n%100):'');
+// input is the price in lakh, so ₹2.5 Cr (250) becomes "two point five crore"
+function vAmt(l){l=Math.round(l);if(l<100)return vNum(l)+' lakh';
+ const d=String(l%100).padStart(2,'0').replace(/0+$/,'');
+ return vNum(l/100|0)+(d?' point '+[...d].map(x=>V1[+x]).join(' '):'')+' crore'}
+const vCap=t=>t[0].toUpperCase()+t.slice(1);
 // a new lot is a new S.cur object, so each auction entry is announced at most once
 function vSync(){if(!voiceOn)return;if(view!=='auction')return vHush();
  const c=S&&S.phase==='bid'?S.cur:null;if(!c)return;
@@ -546,35 +553,50 @@ function vSync(){if(!voiceOn)return;if(view!=='auction')return vHush();
 // franchise codes are the existing TM keys; spaced so voices spell them (not "MI" as "my")
 const vTeam=k=>k.split('').join(' ');
 function vBid(c){if(!voiceOn||view!=='auction'||c.bg)return;
- const text=vAmt(c.price)+' rupees.';
+ const text=vCap(vAmt(c.price))+' rupees.';
  // wait behind a name or result, keeping only the latest bid; otherwise a newer bid replaces an older one
  if(vKind==='player'||vKind==='result')vQ=vQ.filter(x=>x[1]!=='bid').concat([[text,'bid']]);else vSpeak(text,'bid')}
 // called only after finish() has confirmed the result; reads the recorded sale, not the live bid
 function vResult(id){if(!voiceOn||view!=='auction')return;const r=S.res[id];if(!r||r.st!=='unsold')return;
  vSpeak('No further bids! '+P(id).name+' goes unsold!','result')}
+// speaks one line; cb(true) when it really ends, cb(false) if it fails or is cancelled
+function vSay(text,kind,cb){vHush();vKind=kind;
+ const tok=vTok,t0=Date.now();let over=false,began=false,quiet=0,poll=0;
+ const end=good=>{if(over)return;over=true;clearInterval(poll);if(tok===vTok)vKind='';cb(good)};
+ try{const u=vUtt=new SpeechSynthesisUtterance(text),v=vPick();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1;u.pitch=1;
+  u.onstart=()=>{began=true};u.onend=()=>end(true);u.onerror=()=>end(false);
+  vTimer=setTimeout(()=>{if(tok!==vTok||over)return;try{synth.speak(u)}catch(e){end(false)}},60);
+  // safety net for browsers that never report the end or the error
+  poll=setInterval(()=>{if(tok!==vTok)return end(false);const age=Date.now()-t0;if(synth.speaking)began=true;
+   quiet=synth.speaking||synth.pending?0:quiet+1;
+   if(began&&quiet>=4)end(true);else if((!began&&age>5000)||age>20000){synth.cancel();end(false)}},250)
+ }catch(e){end(false)}}
+// Going once / twice, driven by the existing countdown loop. Returns true while the hammer should wait.
+let vCl=null;
+function vClose(c,r){if(!voiceOn||!synth||view!=='auction'||c.bg||!c.by)return false;
+ // an accepted bid changes bids.length, which restarts the sequence
+ if(!vCl||vCl.c!==c||vCl.n!==c.bids.length)vCl={c,n:c.bids.length,st:0,late:0};
+ const q=vCl,T=S.cfg.timer*1000/(S.accel?4:1);
+ if(r>0)q.late=0;else if(!q.late)q.late=Date.now();else if(Date.now()-q.late>20000)q.st=4;
+ if(q.st===4)return false;
+ // same points at which the on-screen text says Going once / twice; never talks over another line
+ if(!vKind){if(q.st===0&&r<=T*.4){q.st=1;vSay('Going once!','closing',good=>{q.st=good?2:4})}
+  else if(q.st===2&&r<=T*.18){q.st=3;vSay('Going twice!','closing',()=>{q.st=4})}}
+ return true}
 // Sold call: next() runs exactly once, 1s after speech really ends. On failure the normal delay applies.
 let vHeld=null;
 function vSold(id,next,ms){const r=S.res[id];if(!voiceOn||!synth||view!=='auction'||!r||r.st!=='sold')return false;
- vHush();vKind='result';
- const t0=Date.now();let over=false,began=false,quiet=0,poll=0;
- const end=good=>{if(over)return;over=true;clearInterval(poll);vKind='';
-  setTimeout(()=>{vHeld=null;next()},good?1000:Math.max(1000,ms-(Date.now()-t0)))};
- vHeld=end;
- try{const u=vUtt=new SpeechSynthesisUtterance('Sold! '+P(id).name+' to '+vTeam(r.team)+' for '+vAmt(r.price)+' rupees!'),v=vPick();
-  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1;u.pitch=1;
-  u.onstart=()=>{began=true};u.onend=()=>end(true);u.onerror=()=>end(false);
-  const tok=vTok;vTimer=setTimeout(()=>{if(tok!==vTok||over)return;try{synth.speak(u)}catch(e){end(false)}},60);
-  // safety net for browsers that never report the end or the error
-  poll=setInterval(()=>{const age=Date.now()-t0,busy=synth.speaking||synth.pending;if(synth.speaking)began=true;
-   quiet=busy?0:quiet+1;
-   if(began&&quiet>=4)end(true);else if(!began&&age>5000){synth.cancel();end(false)}else if(age>20000){synth.cancel();end(false)}},250)
- }catch(e){end(false)}
- return true}
+ const t0=Date.now();let over=false;
+ const done=good=>{if(over)return;over=true;setTimeout(()=>{vHeld=null;next()},good?1000:Math.max(1000,ms-(Date.now()-t0)))};
+ vSay('Sold! '+P(id).name+' to '+vTeam(r.team)+' for '+vAmt(r.price)+' rupees!','result',done);
+ vHeld=done;return true}
 function toggleVoice(){if(!synth)return warn('Voice announcements are not supported by this browser.');
  voiceOn=!voiceOn;if(!voiceOn)vHush();paint()}
 const vBidCore=bid;bid=function(tc,quiet){const ok=vBidCore(tc,quiet);if(ok===true)try{vBid(S.cur)}catch(e){}return ok};
 const vFinishCore=finish;finish=function(sold){const id=S&&S.cur&&S.cur.id,ok=vFinishCore(sold);if(ok===true)try{vResult(id)}catch(e){}return ok};
 const vNextCore=nextPlayer;nextPlayer=function(){if(!vHeld)return vNextCore()};
+const vSkipCore=skipPass;skipPass=function(){if(S&&S.cur&&S.cur.st==='LIVE'&&vCl&&vCl.c===S.cur&&vCl.late&&rem(S.cur)<=0)return warn('Bidding has closed for this player.');return vSkipCore()};
 const vPaintCore=paint;paint=function(){vPaintCore();try{vSync()}catch(e){}};
 window.addEventListener('pagehide',()=>{if(synth)synth.cancel()});
 // ---------- views ----------
