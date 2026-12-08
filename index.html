@@ -499,7 +499,9 @@ function finish(sold){const c=S&&S.cur;if(!c||S.phase!=='bid')return false;
  const o=$('#ov'),ot=$('#ovt'),id=c.id,fc=l=>l>=100?'₹'+(l/100).toFixed(2)+' CRORE':'₹'+l+' LAKH',sm='<small style="font-size:.3em;display:block;line-height:1.25">';
  ot.innerHTML=sold?'PLAYER SOLD!'+sm+'<span class="sd-n">'+nm(p)+'</span><br>SOLD TO: '+TM[c.by][0].toUpperCase()+'<br>FINAL BID: <span class="sd-p">'+fc(c.price)+'</span></small><span style="display:flex;justify-content:center;margin-top:10px">'+tlogo(S.res[id].team,84)+'</span>':'PLAYER UNSOLD'+sm+nm(p)+'</small>';
  ot.style.color=sold?tcol(c.by):'var(--bad)';ot.style.borderColor=ot.style.color;ot.style.fontSize='clamp(36px,9vw,100px)';o.classList.add('on');
- setTimeout(()=>{o.classList.remove('on');if(S&&S.auto&&S.cur&&S.cur.id===id&&(S.cur.st==='SOLD'||S.cur.st==='UNSOLD'))nextPlayer();else rp()},S.accel?600:2600);rp();return true}
+ const after=()=>{o.classList.remove('on');if(S&&S.auto&&S.cur&&S.cur.id===id&&(S.cur.st==='SOLD'||S.cur.st==='UNSOLD'))nextPlayer();else rp()},ms=S.accel?600:2600;rp();
+ // with voice on, a sale stays on screen until its announcement ends; otherwise the normal delay
+ if(!(sold&&vSold(id,after,ms)))setTimeout(after,ms);return true}
 function nextPlayer(){if(!S||S.phase!=='bid')return;const c=S.cur;if(c.st!=='SOLD'&&c.st!=='UNSOLD')return warn('This player is still being auctioned. Bidding closes automatically.');
  startP();if(S.phase==='bid'&&S.auto)startBidding();else{save();rp()}}
 function nextSet(){if(!S||S.phase!=='setdone')return warn('Finish every player in the current set first.');if(S.cs+1>S.unl)return warn('The next set is still locked.');S.cs++;startP();save();paint()}
@@ -519,6 +521,62 @@ let lt=0;function loop(){if(!S||S.phase!=='bid')return;const c=S.cur;if(!c||c.st
 setInterval(loop,250);
 function beep(f,d){try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
 function round2(){if(!S||S.phase!=='done')return warn('The unsold round opens only after every set has been completed.');const u=S.q.filter(id=>S.res[id]&&S.res[id].st==='unsold');if(!u.length)return;u.forEach(id=>delete S.res[id]);S.q=u;S.i=0;S.cs=0;S.unl=0;S.hist=[];S.round++;startP();note('Round '+S.round+': '+u.length+' unsold players re-offered');save();go('auction')}
+// ---------- auctioneer voice (optional; only reads auction state, never changes it) ----------
+let voiceOn=false,vKind='',vQ=[],vTok=0,vTimer=0,vLot=null,vUtt=null;
+const vSaid=new WeakSet(),synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
+function vPick(){const l=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));
+ const score=v=>(/en[-_]IN/i.test(v.lang)?40:/en[-_]GB/i.test(v.lang)?30:/en[-_]US/i.test(v.lang)?20:10)+(/natural|neural|google/i.test(v.name)?25:0)+(v.localService?1:0);
+ return l.sort((a,b)=>score(b)-score(a))[0]||null}
+function vHush(){vTok++;clearTimeout(vTimer);vKind='';vQ=[];if(synth)synth.cancel();if(vHeld)vHeld(false)}
+function vSpeak(text,kind,rest=[]){vHush();const tok=vTok;vKind=kind;vQ=rest;
+ // short gap: some browsers drop an utterance queued straight after cancel()
+ vTimer=setTimeout(()=>{if(tok!==vTok||!voiceOn)return;const u=vUtt=new SpeechSynthesisUtterance(text),v=vPick();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1;u.pitch=1;
+  const done=()=>{if(tok!==vTok)return;clearTimeout(vTimer);vKind='';const q=vQ,n=q.shift();if(n)vSpeak(n[0],n[1],q)};
+  u.onend=u.onerror=done;try{synth.speak(u)}catch(e){vKind='';vQ=[];return}vTimer=setTimeout(done,10000)},60)}
+const vAmt=l=>l>=100?+(l/100).toFixed(2)+' crore':l+' lakh';
+// a new lot is a new S.cur object, so each auction entry is announced at most once
+function vSync(){if(!voiceOn)return;if(view!=='auction')return vHush();
+ const c=S&&S.phase==='bid'?S.cur:null;if(!c)return;
+ const open=c.st==='UPCOMING'||c.st==='LIVE'||c.st==='PAUSED';
+ if(c.bg){if(vLot===c){vHush();vLot=null}return}
+ if(open&&!vSaid.has(c)){vSaid.add(c);vLot=c;const t='Now up for auction, '+P(c.id).name+'.';
+  // a sold/unsold call is allowed to finish before the next name
+  if(vKind==='result')vQ=[[t,'player']];else vSpeak(t,'player')}}
+// franchise codes are the existing TM keys; spaced so voices spell them (not "MI" as "my")
+const vTeam=k=>k.split('').join(' ');
+function vBid(c){if(!voiceOn||view!=='auction'||c.bg)return;
+ const text=vAmt(c.price)+' rupees.';
+ // wait behind a name or result, keeping only the latest bid; otherwise a newer bid replaces an older one
+ if(vKind==='player'||vKind==='result')vQ=vQ.filter(x=>x[1]!=='bid').concat([[text,'bid']]);else vSpeak(text,'bid')}
+// called only after finish() has confirmed the result; reads the recorded sale, not the live bid
+function vResult(id){if(!voiceOn||view!=='auction')return;const r=S.res[id];if(!r||r.st!=='unsold')return;
+ vSpeak('No further bids! '+P(id).name+' goes unsold!','result')}
+// Sold call: next() runs exactly once, 1s after speech really ends. On failure the normal delay applies.
+let vHeld=null;
+function vSold(id,next,ms){const r=S.res[id];if(!voiceOn||!synth||view!=='auction'||!r||r.st!=='sold')return false;
+ vHush();vKind='result';
+ const t0=Date.now();let over=false,began=false,quiet=0,poll=0;
+ const end=good=>{if(over)return;over=true;clearInterval(poll);vKind='';
+  setTimeout(()=>{vHeld=null;next()},good?1000:Math.max(1000,ms-(Date.now()-t0)))};
+ vHeld=end;
+ try{const u=vUtt=new SpeechSynthesisUtterance('Sold! '+P(id).name+' to '+vTeam(r.team)+' for '+vAmt(r.price)+' rupees!'),v=vPick();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1;u.pitch=1;
+  u.onstart=()=>{began=true};u.onend=()=>end(true);u.onerror=()=>end(false);
+  const tok=vTok;vTimer=setTimeout(()=>{if(tok!==vTok||over)return;try{synth.speak(u)}catch(e){end(false)}},60);
+  // safety net for browsers that never report the end or the error
+  poll=setInterval(()=>{const age=Date.now()-t0,busy=synth.speaking||synth.pending;if(synth.speaking)began=true;
+   quiet=busy?0:quiet+1;
+   if(began&&quiet>=4)end(true);else if(!began&&age>5000){synth.cancel();end(false)}else if(age>20000){synth.cancel();end(false)}},250)
+ }catch(e){end(false)}
+ return true}
+function toggleVoice(){if(!synth)return warn('Voice announcements are not supported by this browser.');
+ voiceOn=!voiceOn;if(!voiceOn)vHush();paint()}
+const vBidCore=bid;bid=function(tc,quiet){const ok=vBidCore(tc,quiet);if(ok===true)try{vBid(S.cur)}catch(e){}return ok};
+const vFinishCore=finish;finish=function(sold){const id=S&&S.cur&&S.cur.id,ok=vFinishCore(sold);if(ok===true)try{vResult(id)}catch(e){}return ok};
+const vNextCore=nextPlayer;nextPlayer=function(){if(!vHeld)return vNextCore()};
+const vPaintCore=paint;paint=function(){vPaintCore();try{vSync()}catch(e){}};
+window.addEventListener('pagehide',()=>{if(synth)synth.cancel()});
 // ---------- views ----------
 function go(v){view=v;paint()}
 function paint(){const N={home:'Home',auction:'Live Auction',db:'Players',teams:'Teams',xi:'Playing XI',scout:'Franchise Status',results:'Results',stats:'Statistics'};
@@ -585,7 +643,7 @@ function Auction(){if(!S)return Home();const sets=setsList(),N=sets.length;
  <div class="pname" style="margin-top:6px">${nm(p).toUpperCase()}${pcat(p)}</div>
  <div class="mut" style="margin-top:4px">${c.st==='SOLD'?'Sold to <b style="color:'+tcol(by)+'">'+TM[by][0]+'</b>':c.st==='UNSOLD'?'No bids. Player unsold.':by?'Highest bidder: <b style="color:'+tcol(by)+'">'+TM[by][0]+'</b>':c.st==='UPCOMING'?'Waiting for bidding to open.':'No bid yet. Opening at base price.'}</div>
  <div class="price">${fm(c.price)}</div><div>${res?'Final price':'Next bid <b class="gold">'+fm(np)+'</b>'}</div>
- <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)}${B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')}${B('Next Player ▸','nextPlayer()',res)}${B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}</div></div>
+ <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)}${B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')}${B('Next Player ▸','nextPlayer()',res)}${B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}${B(voiceOn?'🔊 Voice ON':'🔇 Voice OFF','toggleVoice()',true)}</div></div>
  ${myInfo()}${dock(c,p,by,np,live,res)}
  <div class="card log hist" style="margin-top:12px"><b>Auction history</b> <span class="mut" style="font-size:12px">${(S.sales||[]).length} sold · newest first</span>${(S.sales||[]).slice().reverse().map(x=>`<div class="sale"><b>${nm(P(x[0]))}</b> <span class="gold">${fm(x[2])}</span> <b style="color:${tcol(x[1])}">${TM[x[1]][0]}</b></div>`).join('')||'<div class="mut">No players sold yet</div>'}</div>`;
  $('#v').innerHTML=c.bg?bgView(c,p,res,hdr(pos),strip()):full}
@@ -633,7 +691,6 @@ function Teams(){const k=ft.t||(S?S.cfg.team:'CSK'),cf=S?S.cfg:{max:25,os:8},t=S
  $('#v').innerHTML=`<div class="tv"><div style="display:flex;gap:6px;overflow:auto">${Object.keys(TM).map(y=>`<button class="btn ${y===k?'':'s'}" onclick="ft.t='${y}';Teams()">${y}</button>`).join('')}</div>
  <div class="tm" style="--c:${tcol(k)};margin:10px 0"><div class="tmh">${tlogo(k,40)}<h2>${TM[k][0]}</h2></div><div class="tms">${tile(fm(t.purse),'current purse','gold')}${tile(fm(t.start),'starting purse')}${tile(fm(spent),'auction spending')}${tile(n+'/'+cf.max,'squad size')}${tile(o+'/'+cf.os,'overseas players')}${tile(x.sl,'squad slots left')}${tile(x.os,'overseas slots left')}${tile(x.dm,'domestic slots left')}${tile(rt.length+' + '+pl.length,'retained + bought')}
  <div class="ts w2"><b class="r">${pc(y=>y.role==='BATTER')} BAT · ${pc(y=>y.role==='BOWLER')} BOWL · ${pc(y=>y.role==='ALL-ROUNDER')} AR · ${pc(y=>y.role==='WICKETKEEPER')} WK</b><span>auction buys by primary role</span></div></div></div>
- ${squadPanel(k)}
  <section class="tsec" style="--sc:var(--gold)"><div class="tsh"><h3>RETAINED PLAYERS</h3><span class="tcount">${ret.length}</span></div><div class="tcats">${groups(ret).map(g=>block(g[0],g[1],rp2,false,g[0][0]==='NONE')).join('')}</div></section>
  <section class="tsec" style="--sc:${tcol(k)}"><div class="tsh"><h3>BOUGHT IN AUCTION</h3><span class="tcount">${buy.length}</span></div>${buy.length?`<div class="tcats">${groups(buy).map(g=>block(g[0],g[1],bp,true,true)).join('')}</div>`:'<div class="tempty">No players bought yet. Players this franchise wins at auction will appear here.</div>'}</section></div>`}
 function csv(){const h='Serial,Set,Name,Country,Role,Class,Reserve_L,Result,Team,Price_L';return h+'\n'+D.map(p=>{const r=S.res[p.sr]||{};return[p.sr,p.code,'"'+p.name+'"',p.country,p.role,p.cls,p.res,r.st||'pending',r.team||'',r.price||''].join(',')}).join('\n')}
