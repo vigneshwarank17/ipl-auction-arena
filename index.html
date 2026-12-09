@@ -754,6 +754,26 @@ nav.hp-nav button.hp-burger::before,nav.hp-nav button.hp-burger::after{display:n
  .la-bid[data-st="SOLD"]::after,.la-bid[data-st="UNSOLD"]::after{font-size:28px;right:12px;top:10px}
 }
 @media(prefers-reduced-motion:reduce){.la *,.la,.la-wrap .dk-bid{animation:none!important;transition:none!important}.la-bid[data-st="SOLD"]::after,.la-bid[data-st="UNSOLD"]::after{animation:none}}
+
+/* Playing XI ground view */
+.xh{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);border-top:4px solid var(--c);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 30%,var(--bg2)),var(--bg2) 70%)}
+.xt{flex:1;min-width:0}.xt span{display:block;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:13px}.xt h2{font-size:clamp(28px,6vw,44px);line-height:1}
+.xn{text-align:center}.xn b{display:block;font:800 34px/1 'Barlow Condensed'}.xn span{font-size:11px;color:var(--mut)}.xn.full b{color:var(--gold)}
+.xg{position:relative;overflow:hidden;margin-top:12px;padding:18px 8px 20px;border-radius:22px;border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:18px;min-height:520px;justify-content:space-around;
+ background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(3,8,20,.62) 100%),repeating-linear-gradient(0deg,#14532d 0 48px,#17602f 48px 96px);box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+.xg::before{content:'';position:absolute;inset:14px 4%;border:2px solid rgba(255,255,255,.28);border-radius:50%;pointer-events:none}
+.xg::after{content:'';position:absolute;left:50%;top:50%;width:min(120px,24%);height:48%;transform:translate(-50%,-50%);background:rgba(214,180,120,.2);border:2px solid rgba(255,255,255,.18);border-radius:6px;pointer-events:none}
+.xrow{position:relative;z-index:1;text-align:center}.xrow h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d9f2df;margin-bottom:8px}.xrow>div{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.xp{width:112px;padding:10px 6px 8px;border-radius:14px;background:rgba(6,11,29,.84);border:1px solid color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.2));box-shadow:0 8px 18px rgba(0,0,0,.4);transition:transform .15s,box-shadow .15s,border-color .15s}
+.xp:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 14px 26px rgba(0,0,0,.5)}
+.xa{position:relative;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font:800 19px 'Barlow Condensed';color:#fff;border:3px solid var(--c);background:linear-gradient(145deg,var(--bg3),var(--bg2))}
+.xm{font-size:13px;font-weight:600;line-height:1.2;color:#fff;overflow-wrap:anywhere;min-height:31px}
+.xl{display:inline-block;margin-top:5px;padding:1px 8px;border-radius:99px;background:var(--gold);color:#141a2e;font-size:10px;font-weight:800;letter-spacing:.06em}
+.xr{position:absolute;top:-8px;right:-22px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff;font:700 18px/1 sans-serif;cursor:pointer}
+.xp.empty{background:rgba(6,11,29,.4);border:1px dashed rgba(255,255,255,.4);box-shadow:none}.xp.empty .xa{border:2px dashed rgba(255,255,255,.4);background:none}.xp.empty .xm{color:#cfe3d4;min-height:0}
+.xb{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}.xb>div{padding:8px 10px;border-radius:10px;background:var(--bg3);border:1px solid var(--line)}
+@media(max-width:600px){.xh{padding:12px;gap:10px}.xg{padding:14px 4px}.xrow>div{gap:6px}.xp{width:calc(25% - 6px);min-width:72px;padding:8px 3px 6px}.xa{width:42px;height:42px;font-size:16px}.xm{font-size:11px}.xr{right:-16px}}
+@media(prefers-reduced-motion:reduce){.xp,.xp:hover{transition:none;transform:none}}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
 <script>
@@ -767,10 +787,11 @@ const FL={India:'🇮🇳',Australia:'🇦🇺','New Zealand':'🇳🇿','Sri La
 const $=s=>document.querySelector(s),P=id=>D[id-1],fo=p=>p.country!=='India';
 const fm=l=>l>=100?'₹'+(l/100).toFixed(l%100?2:0).replace(/(\.\d)0$/,'$1')+' Cr':'₹'+l+' L';
 const nm=p=>p.name,tcol=c=>TM[c][1];
-let S=null,view='home',tick=null,ft={};
+let S=null,view='home',tick=null,ft={},MPS={on:0,host:0,room:'',myTeam:null,pub:null};
 try{S=JSON.parse(localStorage.getItem('ipl27'))}catch(e){}
 let oldCleared=false;if(S&&S.v!==2&&S.v!==3){S=null;oldCleared=true;try{localStorage.removeItem('ipl27')}catch(e){}}
-const save=()=>{try{localStorage.setItem('ipl27',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(MPS.on){if(MPS.host&&MPS.pub)MPS.pub();return}try{localStorage.setItem('ipl27',JSON.stringify(S))}catch(e){}};
+if(S&&S.mp)delete S.mp;
 // ---------- validation ----------
 function validate(){const f=['sr','set','code','name','country','dob','age','role','bat','cls','res'];
  const opt=['state','bowl','test','odi','t20','ipl','team','app'];let mf=0,mo={};
@@ -830,7 +851,10 @@ function lotPlan(k,p,dem){const max=auctionMax(k,p,dem),d=DNA[k],sc=SCOUT[p.name
 function stillIn(k,c,np){const a=c.ai[k];if(!a||a.out||a.max<np)return false;
  if(a.soft&&np>a.soft&&c.by&&c.by!==k&&a.roll<a.fold&&c.bids.filter(b=>b[0]===c.by).length>=3&&c.bids.some(b=>b[0]===k)){a.out=1;if(!c.bg)note(k+' withdraws and will look at other options');return false}
  return true}
-function initAI(c){const p=P(c.id),n=Date.now(),dem=demandFor(p);c.ai={};Object.keys(TM).forEach(k=>{if(k===S.cfg.team&&!S.cfg.allAI)return;
+// in a room: every human-held franchise. Solo: exactly the previous rule
+const mpHum=k=>!!(S.mp&&S.mp.hum.includes(k));
+const held=(k,c)=>MPS.on?mpHum(k):(k===S.cfg.team&&(!S.cfg.allAI||c.passed));
+function initAI(c){const p=P(c.id),n=Date.now(),dem=demandFor(p);c.ai={};Object.keys(TM).forEach(k=>{if(MPS.on?mpHum(k):(k===S.cfg.team&&!S.cfg.allAI))return;
  c.ai[k]={...lotPlan(k,p,dem),at:n+(LURK[k]?4000+Math.random()*1200:300+Math.random()*1400)/(S.accel?4:1)}})}
 function bid(tc,quiet){if(!S||S.phase!=='bid'||S.paused||!S.cur||S.cur.st!=='LIVE')return;const c=S.cur,p=P(c.id),np=nextP();if(rem(c)<=0||!can(tc,p,np))return false;
  c.price=np;c.by=tc;c.bids.unshift([tc,np]);resetClock(c);if(c.ai){const n=Date.now();for(const k in c.ai)if(k!==tc)c.ai[k].at=n+dly(k)}
@@ -842,7 +866,7 @@ function pause(){if(!S||S.phase!=='bid')return;const c=S.cur;
  else return warn('Pause is available only while a player is live.');save();paint()}
 function autoResolve(c){if(!c.ai)initAI(c);let n=0;
  while(n++<2000){const p=P(c.id),np=nextP();let best=null;
-  for(const k in c.ai){const a=c.ai[k];if(k===c.by)continue;if(k===S.cfg.team&&(!S.cfg.allAI||c.passed))continue;if(!can(k,p,np)||!stillIn(k,c,np))continue;if(!best||a.at<c.ai[best].at)best=k}
+  for(const k in c.ai){const a=c.ai[k];if(k===c.by)continue;if(held(k,c))continue;if(!can(k,p,np)||!stillIn(k,c,np))continue;if(!best||a.at<c.ai[best].at)best=k}
   if(!best)break;const vt=c.ai[best].at;c.price=np;c.by=best;c.bids.unshift([best,np]);for(const k in c.ai)if(k!==best)c.ai[k].at=vt+dly(k)}
  return finish(!!c.by)}
 function skipPass(){if(!S||S.phase!=='bid')return;let c=S.cur;if(c.st==='SOLD'||c.st==='UNSOLD')return warn('This player has already been resolved.');
@@ -870,12 +894,12 @@ function undo(){if(!S||!S.hist.length)return warn('Nothing to undo.');const c=S.
  const h=S.hist[S.hist.length-1];if(h.cs!==S.cs)return warn('Undo only works inside the current set. Earlier sets are locked.');
  S.hist.pop();const r=S.res[h.id];if(r&&r.st==='sold'){const t=S.tm[r.team];t.sq=t.sq.filter(x=>x!==h.id);t.purse+=r.price}delete S.res[h.id];if(S.sales)S.sales=S.sales.filter(x=>x[0]!==h.id);S.unl=Math.min(S.unl,S.cs);S.cur=mkCur(h.id);S.i=S.q.indexOf(h.id);S.phase='bid';S.paused=false;note('Undid last result');save();paint()}
 function aiMax(tc,p){return fitPlayer(tc,p,evalTeam(tc)).V}
-let lt=0;function loop(){if(!S||S.phase!=='bid')return;const c=S.cur;if(!c||c.st!=='LIVE')return;
+let lt=0;function loop(){if(!S||S.phase!=='bid'||(MPS.on&&!MPS.host))return;const c=S.cur;if(!c||c.st!=='LIVE')return;
  if(!c.dl)resetClock(c);if(!c.ai)initAI(c);const r=rem(c);c.t=Math.max(0,r/1000);
  const wait=vClose(c,r);
  if(r<=0){if(wait){const z=$('#tmr');if(z&&view==='auction')z.textContent='0.0s';return}if(!finish(!!c.by))c.dl=Date.now()+2000;return}
  const p=P(c.id),np=nextP(),n=Date.now();let best=null;
- for(const k in c.ai){const a=c.ai[k];if(k===c.by||n<a.at)continue;if(k===S.cfg.team&&(!S.cfg.allAI||c.passed))continue;if(!can(k,p,np)||!stillIn(k,c,np))continue;if(!best||a.at<c.ai[best].at)best=k}
+ for(const k in c.ai){const a=c.ai[k];if(k===c.by||n<a.at)continue;if(held(k,c))continue;if(!can(k,p,np)||!stillIn(k,c,np))continue;if(!best||a.at<c.ai[best].at)best=k}
  if(best&&bid(best))return;
  if(++lt%8===0)save();const an=$('#ann');if(an&&view==='auction'&&!c.bg){const t=announce(c);if(an.textContent!==t)an.textContent=t}
  const e2=$('#tmr2');if(e2&&view==='auction')e2.textContent=c.t.toFixed(1)+'s';
@@ -1213,14 +1237,12 @@ function Stats(){const mx=Math.max(...Object.keys(TM).map(k=>S?S.tm[k].start:CAP
  <h2 style="margin-top:14px">Average price by role</h2><div class="card">${roles.map(r=>{const a=sold.filter(x=>P(+x[0]).role===r);return`<div>${r}: <b class="gold">${a.length?fm(Math.round(a.reduce((s,x)=>s+x[1].price,0)/a.length)):'—'}</b> across ${a.length} sold</div>`}).join('')}</div>`}
 
 let LU;try{LU=JSON.parse(localStorage.getItem('ipl27lu'))}catch(e){}if(!LU||!LU.lu)LU={lu:{},rr:{}};
-const saveLU=()=>{try{localStorage.setItem('ipl27lu',JSON.stringify(LU))}catch(e){}};
+const saveLU=()=>{if(MPS.on)return;try{localStorage.setItem('ipl27lu',JSON.stringify(LU))}catch(e){}};
 const RLB={WICKETKEEPER:'Wicketkeepers',BATTER:'Batters','ALL-ROUNDER':'All-rounders',BOWLER:'Bowlers'},emptyL=()=>({xi:[],sub:[],conf:false,lost:0});
 function squadOf(k){const a=RET[k].map((r,i)=>{const id=k+':'+i;return{id,name:r.n+(r.t?' (T)':''),role:eff(id).p,sp:eff(id).sp,os:r.os,nat:r.os?'Overseas':'India',src:'Retained'}});
  const b=S?S.tm[k].sq.map(id=>{const p=P(id);return{id,name:p.name,role:eff(id).p,sp:eff(id).sp,os:fo(p),nat:p.country,src:'Auction'}}):[];return a.concat(b)}
 function lineup(k){const l=LU.lu[k]||(LU.lu[k]=emptyL()),ids=new Set(squadOf(k).map(x=>x.id)),nx=l.xi.filter(i=>ids.has(i)),ns=l.sub.filter(i=>ids.has(i)),lost=l.xi.length-nx.length+l.sub.length-ns.length;
  if(lost){l.xi=nx;l.sub=ns;l.conf=false;l.lost+=lost;saveLU()}return l}
-function xiOpen(k){ft.x=k;ft.edit=false;ft.rs=null;ft.ph=lineup(k).xi.length>=11?'sub':'xi';XIView()}
-function xiBack(){ft.x=null;ft.rs=null;XIView()}
 function xiEdit(){ft.edit=true;XIView()}
 function xiSet(k,id,kind){const l=lineup(k),sq=squadOf(k),by=i=>sq.find(x=>x.id===i),p=by(id);if(!p)return warn('That player is not in '+k+"'s squad.");
  if(kind==='xi'){if(l.xi.includes(id))l.xi=l.xi.filter(x=>x!==id);else{if(l.xi.length>=11)return warn('The Starting XI already has 11 players. Remove one first.');if(p.os&&l.xi.filter(i=>by(i).os).length>=4)return warn('Maximum 4 overseas players in the Starting XI.');if(l.sub.includes(id)){l.sub=l.sub.filter(x=>x!==id);warn('Moved from Impact Substitutes to the Starting XI.',1)}l.xi.push(id)}}
@@ -1231,16 +1253,25 @@ function xiConfirm(k){const l=lineup(k),sq=squadOf(k),os=l.xi.filter(i=>sq.find(
  l.conf=true;l.lost=0;ft.edit=false;saveLU();warn('Lineup confirmed for '+k+'.',1);XIView()}
 function xiReset(k){if(ft.rs!==k){ft.rs=k;warn('Click Reset Lineup again to confirm. Auction results, squads and purse are not affected.');return XIView()}LU.lu[k]=emptyL();ft.rs=null;ft.edit=true;ft.ph='xi';saveLU();XIView()}
 function setRole(id,v){if(v)LU.rr[id]=v;else delete LU.rr[id];saveLU();XIView()}
+// display helpers for the ground view
+const xiInit=n=>n.replace(/\(T\)/,'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const SHx={WICKETKEEPER:'WK',BATTER:'BAT','ALL-ROUNDER':'AR',BOWLER:'BOWL'};
+function xiHead(k,n,size){return`<div class="xh" style="--c:${tcol(k)}">${tlogo(k,64)}<div class="xt"><span>${TM[k][0]}</span><h2>Playing XI</h2></div><div class="xn ${n===11?'full':''}"><b>${n}/11</b><span>players</span></div></div>
+ ${size<11?`<div class="card" style="margin-top:8px;border-color:var(--org)">Only ${size} eligible player(s) in this squad, so ${11-size} place(s) cannot be filled yet.</div>`:''}`}
+function xiGround(k,xi,edit){const rows=[['WICKETKEEPER','WK','Wicketkeepers'],['BATTER','BAT','Batters'],['ALL-ROUNDER','AR','All-rounders'],['BOWLER','BOWL','Bowlers'],['','?','Role not set']];
+ const card=(x,r)=>`<div class="xp"><div class="xa">${xiInit(x.name)}${edit?`<button class="xr" aria-label="Remove ${x.name}" onclick='xiSet("${k}",${JSON.stringify(x.id)},"xi")'>−</button>`:''}</div><div class="xm">${x.name}${x.os?' <span title="Overseas">✈️</span>':''}</div><span class="xl">${r}</span></div>`;
+ const open=11-xi.length;
+ return`<div class="xg" style="--c:${tcol(k)}">${rows.map(r=>{const a=xi.filter(x=>(x.role||'')===r[0]);return a.length?`<div class="xrow"><h4>${r[2]}</h4><div>${a.map(x=>card(x,r[1])).join('')}</div></div>`:''}).join('')}
+ ${open>0?`<div class="xrow"><h4>${open} open slot${open>1?'s':''}</h4><div>${'<div class="xp empty"><div class="xa">+</div><div class="xm">Empty</div></div>'.repeat(open)}</div></div>`:''}</div>`}
 function XIView(){view='xi';
- if(!ft.x){$('#v').innerHTML=`<h2>Final Playing XI</h2><p class="mut">Choose 11 starters (max 4 overseas) and 5 Impact Substitute options for each franchise from its real squad: retained plus auction purchases.</p><div class="grid g2">${Object.keys(TM).map(k=>{const l=lineup(k),sq=squadOf(k),by=i=>sq.find(x=>x.id===i),xi=l.xi.map(by),sub=l.sub.map(by),o=xi.filter(x=>x.os).length,o2=sub.filter(x=>x.os).length,st=l.conf?'✓ Confirmed':xi.length||sub.length?'Draft':'Not started';
-  return`<div class="tm" style="--c:${tcol(k)}"><div style="display:flex;gap:8px;align-items:center"><span class="photo" style="width:44px;height:44px;font-size:16px;border-color:${tcol(k)}">${k}</span><div><b class="dsp" style="font-size:24px">${TM[k][0]}</b><div class="${l.conf?'gold':'mut'}">${st} · XI ${xi.length}/11 · Impact ${sub.length}/5</div></div></div>
-  ${sq.filter(x=>x.src==='Auction'&&!l.xi.includes(x.id)&&!l.sub.includes(x.id)).length?'<div class="gold" style="font-size:13px">🆕 '+sq.filter(x=>x.src==='Auction'&&!l.xi.includes(x.id)&&!l.sub.includes(x.id)).length+' new auction player(s) available</div>':''}<div class="mut" style="margin-top:6px">Starting XI: Indian ${xi.length-o} · Overseas ${o}/4 · Impact options: Indian ${sub.length-o2} · Overseas ${o2}</div>
-  <div style="font-size:13px;margin:6px 0"><b>XI:</b> ${xi.map(x=>x.name+(x.os?' ✈':'')).join(', ')||'—'}</div><div style="font-size:13px"><b>Impact:</b> ${sub.map(x=>x.name+(x.os?' ✈':'')).join(', ')||'—'}</div><button class="btn" style="margin-top:8px" onclick="xiOpen('${k}')">${l.conf?'View / edit lineup':'Select lineup'}</button></div>`}).join('')}</div>`;return}
- const k=ft.x,l=lineup(k),sq=squadOf(k),by=i=>sq.find(x=>x.id===i),xi=l.xi.map(by),sub=l.sub.map(by),oi=xi.filter(x=>x.os).length;
- const tabs=`<div style="display:flex;gap:6px;overflow:auto"><button class="btn s" onclick="xiBack()">← All franchises</button>${Object.keys(TM).map(y=>`<button class="btn ${y===k?'':'s'}" onclick="xiOpen('${y}')">${y}</button>`).join('')}</div>`;
+ if(!S){$('#v').innerHTML=`<h2>Playing XI</h2><div class="card" style="margin-top:10px"><p>Choose your franchise and start an auction to build its Playing XI.</p><button class="btn" style="margin-top:8px" onclick="go('home')">Choose franchise</button></div>`;return}
+ // the franchise always comes from the auction state
+ const k=S.cfg.team;if(ft.x!==k){ft.x=k;ft.edit=false;ft.rs=null;ft.cat=null;ft.ph=lineup(k).xi.length>=11?'sub':'xi'}
+ const l=lineup(k),sq=squadOf(k),by=i=>sq.find(x=>x.id===i),xi=l.xi.map(by),sub=l.sub.map(by),oi=xi.filter(x=>x.os).length;
  const tag=x=>(x.os?' <span class="tag" style="color:var(--gold)">✈ OVERSEAS</span>':'');
  const SHr={WICKETKEEPER:'WK',BATTER:'BAT','ALL-ROUNDER':'AR',BOWLER:'BOWL'},nw=sq.filter(x=>x.src==='Auction'&&!l.xi.includes(x.id)&&!l.sub.includes(x.id)),nt=nw.length?`<div class="card" style="border-color:var(--gold);margin:8px 0">🆕 ${nw.length} auction player(s) available but not in this lineup yet: ${nw.map(x=>x.name+' ('+(SHr[x.role]||'?')+')').join(', ')}. <button class="btn" onclick="xiEdit()">Add them</button></div>`:'';
- if(l.conf&&!ft.edit){$('#v').innerHTML=`${tabs}<div class="tm" style="--c:${tcol(k)};margin-top:10px;padding:18px"><h2 style="font-size:40px">${TM[k][0].toUpperCase()}</h2><div class="gold dsp" style="font-size:26px">FINAL PLAYING XI</div><ol>${xi.map(x=>`<li><b>${x.name}</b> <span class="mut">${x.role||'role not set'}</span>${tag(x)}</li>`).join('')}</ol><div class="gold dsp" style="font-size:26px">IMPACT SUBSTITUTE OPTIONS</div><ol>${sub.map(x=>`<li><b>${x.name}</b> <span class="mut">${x.role||'role not set'}</span>${tag(x)}</li>`).join('')}</ol>
+ if(l.conf&&!ft.edit){$('#v').innerHTML=`${xiHead(k,xi.length,sq.length)}${xiGround(k,xi,false)}
+  <div class="card" style="margin-top:12px"><div class="gold dsp" style="font-size:26px">IMPACT SUBSTITUTE OPTIONS</div><div class="xb">${sub.map(x=>`<div><b>${x.name}${x.os?' ✈️':''}</b> <span class="tag">${SHx[x.role]||'NO ROLE'}</span></div>`).join('')}</div>
   ${nt}<p class="mut">Impact Substitutes are options only. Indian ${xi.length-oi}, Overseas ${oi} in the XI. If an overseas Impact Substitute is used, the match XI still follows the 4-overseas-player limit.</p><button class="btn" onclick="xiEdit()">Edit lineup</button> <button class="btn s" onclick="xiReset('${k}')">${ft.rs===k?'Click again to confirm reset':'Reset Lineup'}</button></div>`;return}
  const W=[],kn=xi.filter(x=>x.role);if(xi.length===11&&!xi.some(x=>x.role==='WICKETKEEPER'))W.push(kn.length<11?'No wicketkeeper among players with a known role (some roles are not set).':'No wicketkeeper selected in the Starting XI.');
  if(xi.length===11&&kn.length===11){const bw=xi.filter(x=>x.role==='BOWLER'||x.role==='ALL-ROUNDER').length,bt=xi.filter(x=>x.role==='BATTER'||x.role==='WICKETKEEPER').length;if(bw<5)W.push('Only '+bw+' bowlers/all-rounders: fewer than 5 bowling options.');if(bt<4)W.push('Only '+bt+' batters/wicketkeepers: thin batting.')}
@@ -1259,15 +1290,15 @@ function XIView(){view='xi';
  const list=sq.filter(x=>rk(x)===cat),cc=(a,r)=>a.filter(x=>rk(x)===r).length,ci=(a)=>CATS.map(c=>c[1]+' '+cc(a,c[0])).join(' · ');
  const slots=(a,n,kind)=>Array.from({length:n},(_,i)=>{const x=a[i];return`<div class="slot"><span class="n">${i+1}</span>${x?`<span style="flex:1"><b>${x.name}</b> <span class="tag">${SH[x.role]||'?'}</span>${x.os?' <span class="tag" style="color:var(--gold)">✈</span>':''}</span><button class="pb rm" style="width:30px;height:30px;font-size:20px" aria-label="Remove ${x.name}" onclick='xiSet("${k}",${JSON.stringify(x.id)},"${kind}")'>−</button>`:'<span class="mut">Empty slot</span>'}</div>`}).join('');
  const ok=xi.length===11&&sub.length===5&&oi<=4,so=sub.filter(x=>x.os).length;
- $('#v').innerHTML=`${tabs}<h2 style="margin:10px 0;font-size:34px;color:${tcol(k)}">${TM[k][0]}: build your team</h2>
- <div class="card" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><div class="mut">PLAYING XI</div><div class="big ${xi.length===11?'gold':''}">${xi.length}/11</div></div><div><div class="mut">SUBSTITUTES</div><div class="big ${sub.length===5?'gold':''}">${sub.length}/5</div></div><div><div class="mut">TOTAL SELECTED</div><div class="big">${xi.length+sub.length}/16</div></div>
+ $('#v').innerHTML=`${xiHead(k,xi.length,sq.length)}${xiGround(k,xi,true)}
+ <div class="card" style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><div class="mut">PLAYING XI</div><div class="big ${xi.length===11?'gold':''}">${xi.length}/11</div></div><div><div class="mut">SUBSTITUTES</div><div class="big ${sub.length===5?'gold':''}">${sub.length}/5</div></div><div><div class="mut">TOTAL SELECTED</div><div class="big">${xi.length+sub.length}/16</div></div>
  <div style="flex:1;min-width:220px;font-size:13px"><div>XI: Indian <b>${xi.length-oi}</b> · Overseas <b>${oi}/4</b> · Subs: Indian <b>${sub.length-so}</b> · Overseas <b>${so}</b></div><div class="mut">XI by role: ${ci(xi)}</div><div class="mut">Subs by role: ${ci(sub)}</div></div></div>
  ${W.map(w=>`<div class="card" style="margin-top:8px;border-color:var(--org)">⚠ ${w}</div>`).join('')}
  <div class="stage xis" style="margin-top:10px;grid-template-columns:1.5fr 1fr"><div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ${ph==='xi'?'':'s'}" onclick="xiPhase('xi')">1 · PLAYING XI ${xi.length}/11</button><button class="btn ${ph==='sub'?'':'s'} ${xi.length===11?'':'dis'}" onclick="xiPhase('sub')">2 · IMPACT / SUBSTITUTE OPTIONS ${sub.length}/5 ${xi.length===11?'':'🔒'}</button></div>
   <div class="mut" style="margin:8px 0 0;font-size:13px">${ph==='xi'?'Pick exactly 11 starters (max 4 overseas). Tap + to add, − to remove.':'Pick 5 different players as Impact Substitute options. They are options only and are not added to the XI. Overseas limits apply when one is actually used.'}</div>
   <div style="display:flex;gap:6px;overflow:auto;margin-top:10px">${CATS.map(c=>`<button class="btn ${c[0]===cat?'':'s'}" onclick='xiCat(${JSON.stringify(c[0])})'>${c[1]} · ${cc(sq,c[0])}${cc(ph==='xi'?xi:sub,c[0])?' <span class="gold">(✓'+cc(ph==='xi'?xi:sub,c[0])+')</span>':''}</button>`).join('')}</div>
   <div class="pcs">${list.map(card).join('')||'<div class="mut">No players in this category.</div>'}</div></div>
- <div><div class="card"><h3>YOUR PLAYING XI</h3><div class="mut" style="font-size:12px">${xi.length}/11 selected</div>${slots(xi,11,'xi')}</div><div class="card" style="margin-top:10px"><h3>IMPACT / SUBSTITUTE OPTIONS</h3><div class="mut" style="font-size:12px">${sub.length}/5 selected</div>${slots(sub,5,'sub')}</div>
+ <div><div class="card"><h3>IMPACT / SUBSTITUTE OPTIONS</h3><div class="mut" style="font-size:12px">${sub.length}/5 selected</div>${slots(sub,5,'sub')}</div>
  <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn ${ok?'':'dis'}" onclick="xiConfirm('${k}')">CONFIRM PLAYING XI</button><button class="btn s" onclick="xiReset('${k}')">${ft.rs===k?'Click again to confirm reset':'Reset Lineup'}</button></div></div></div>`}
 function xiPhase(p){const l=lineup(ft.x);if(p==='sub'&&l.xi.length<11)return warn('Complete the Starting XI (11 players) before choosing substitutes.');ft.ph=p;XIView()}
 function xiCat(c){ft.cat=c;XIView()}
@@ -1431,8 +1462,8 @@ function squadPanel(k){const sq=squadOf(k),c=f=>sq.filter(f).length,F=x=>({p:x.r
 function panelHTML(p){return`<div class="card" style="margin-top:12px"><b>Scouting panel</b> <span class="mut" style="font-size:12px">(shows AI valuations: spoilers. ${market(p).cat}; estimated competitive range ${fm(market(p).lo)} to ${fm(market(p).hi)}, not guaranteed)</span><div class="sc"><table><tr><th>Team</th><th>Need match</th><th>Role fit</th><th>Typical valuation</th><th>Eligible</th><th>Status</th></tr>${Object.keys(TM).map(k=>{const r=fitPlayer(k,p,evalTeam(k));return`<tr><td style="color:${tcol(k)}"><b>${k}</b></td><td>${r.nn>.5?'Yes':r.nn>.05?'Partial':'No'}</td><td>${Math.round(r.fit*100)}%</td><td>${r.V?fm(r.V):'—'}</td><td>${r.el?'Yes':'No: '+r.why}</td><td>${r.st}${r.lvl?(r.lvl==='H'?' · high priority':' · medium priority'):''}</td></tr>`}).join('')}</table></div></div>`}
 function ScoutView(){view='scout';
  const cf=S?S.cfg:{max:25,os:8};
- $('#v').innerHTML=`<h2 style="margin-bottom:10px">All Franchises Live Status</h2><div style="overflow-x:auto"><table><thead><tr><th>Team Name</th><th>Purse Left</th><th>Slot Left</th><th>Indian Slot</th><th>Overseas Slot</th></tr></thead><tbody>${Object.keys(TM).map(k=>{const x=slotsOf(tot(k),osn(k),cf.max,cf.os);
-  return`<tr><td><b style="color:${tcol(k)}">${k}</b>${S&&k===S.cfg.team?' ★':''}</td><td class="gold">${fm(pv(k))}</td><td>${Math.max(0,cf.max-tot(k))}</td><td>${x.dm}</td><td>${x.os}</td></tr>`}).join('')}</tbody></table></div>`}
+ $('#v').innerHTML=`<h2 style="margin-bottom:10px">All Franchises Live Status</h2><div style="overflow-x:auto"><table><thead><tr><th>Team Name</th><th>Purse Left</th><th>Slot Left</th><th>Indian Slot</th><th>Overseas Slot</th>${S&&S.mp?'<th>Controlled by</th>':''}</tr></thead><tbody>${Object.keys(TM).map(k=>{const x=slotsOf(tot(k),osn(k),cf.max,cf.os);
+  return`<tr><td><b style="color:${tcol(k)}">${k}</b>${S&&k===S.cfg.team?' ★':''}</td><td class="gold">${fm(pv(k))}</td><td>${Math.max(0,cf.max-tot(k))}</td><td>${x.dm}</td><td>${x.os}</td>${S&&S.mp?`<td>${S.mp.own[k]||'AI'}</td>`:''}</tr>`}).join('')}</tbody></table></div>`}
 
 function migrate(){S.v=3;S.auto=true;S.autoH=false;S.cs=Math.max(0,setsList().findIndex(c=>S.q.some(id=>P(id).code===c&&!S.res[id])));S.unl=S.cs;S.cur=null;S.hist=[];startP();save()}
 if(S&&S.v===2)migrate();
@@ -1443,5 +1474,211 @@ if(S&&S.tm&&S.tm.MI.start===3260){S.tm.MI.start=3025;S.tm.MI.purse-=235;if(S.cur
  if(S.tm.MI.purse<0)setTimeout(()=>warn('This saved auction has MI spending above the corrected ₹30.25 Cr purse. Please start a new auction.'),0)}
 if(S&&S.cur&&S.phase==='bid'&&S.cur.bg&&(S.cur.st==='LIVE'||S.cur.st==='PAUSED'))autoResolve(S.cur);
 if(S&&S.cur&&S.phase==='bid'){const c=S.cur;if(c.st==='LIVE'&&!c.dl)resetClock(c);if(c.st==='PAUSED'&&c.rem==null)c.rem=S.cfg.timer*1000;if(c.passed==null)c.passed=false;if((c.st==='SOLD'||c.st==='UNSOLD')&&S.auto)setTimeout(nextPlayer,1500)}
+// ================= MULTIPLAYER: online rooms on Firebase (Realtime Database + Anonymous sign-in) =================
+// WEBSITE OWNER, ONE TIME ONLY: paste your Firebase web config below, then publish database.rules.json.
+// Players never see or enter any of this. Example:
+// const MP_FIREBASE={apiKey:'AIza...',authDomain:'your-project.firebaseapp.com',databaseURL:'https://your-project-default-rtdb.firebaseio.com',projectId:'your-project',appId:'1:...'};
+const MP_FIREBASE = {
+  apiKey: "AIzaSyB2zr6HwfEvbS4aLBmBM9qDiTEqA4RT7lc",
+  authDomain: "ipl-auction-arena-2027.firebaseapp.com",
+  databaseURL: "https://ipl-auction-arena-2027-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ipl-auction-arena-2027",
+  storageBucket: "ipl-auction-arena-2027.firebasestorage.app",
+  messagingSenderId: "725451483396",
+  appId: "1:725451483396:web:1de895e59a65c403564851",
+  measurementId: "G-1T5M2DY28P"
+};
+const MP_MAX_PLAYERS=10;
+(function(){
+ const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+ let db=null,R=null,off=0,uid='',nick='',members={},teams={},hostInfo=null,hbv=0,seq=0,applied=-1,liveC=null,lastKey='',pubT=0,subs=[],iv=[],cmdRef=null,takingOver=false,first=true,want=null,joinedAt=0,noneSince=0,mySeat=-1,busy=0,connecting=null;
+ const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+ try{nick=localStorage.getItem('ipl27nick')||''}catch(e){}
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const myTeam=()=>Object.keys(teams).find(t=>teams[t]===uid)||null;
+ const now=()=>Date.now()+off;
+ const clean=j=>JSON.parse(j,(k,v)=>typeof v==='string'?v.replace(/[<>"`]/g,''):v);
+ const REP=(k,v)=>k==='ai'||k==='hist'?undefined:v;
+ const curOut=c=>c?Object.assign({},c,{dl:c.st==='LIVE'?c.dl+off:c.dl}):null;
+ const configured=()=>!!(MP_FIREBASE&&MP_FIREBASE.apiKey&&MP_FIREBASE.databaseURL);
+ const urlRoom=(()=>{try{return(new URLSearchParams(window.location.search).get('room')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5)}catch(e){return''}})();
+ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('timeout'),{code:'mp/timeout'})),ms))]);
+ const errMsg=e=>{const c=String((e&&e.code)||''),m=String((e&&e.message)||'');
+  if(c==='mp/unconfigured')return'Online play is not set up on this site yet.';
+  if(/operation-not-allowed|admin-restricted/.test(c))return'Online play is not fully set up (anonymous sign-in is switched off). Website owner: enable Anonymous sign-in in Firebase.';
+  if(/PERMISSION_DENIED/i.test(c+m))return'The database refused that action. Website owner: check that the published rules match database.rules.json.';
+  return'Could not connect. Check your internet connection and try again.'};
+ const loadSDK=()=>window.firebase&&firebase.database&&firebase.auth?Promise.resolve():new Promise((ok,no)=>{const fail=()=>no(Object.assign(new Error('sdk'),{code:'mp/sdk'}));const add=(u,n)=>{const s=document.createElement('script');s.src=u;s.onload=n;s.onerror=fail;document.head.appendChild(s)};add(SDK+'firebase-app-compat.js',()=>add(SDK+'firebase-auth-compat.js',()=>add(SDK+'firebase-database-compat.js',ok)))});
+ function connect(){if(db&&uid)return Promise.resolve();if(connecting)return connecting;
+  connecting=withTimeout((async()=>{if(!configured())throw Object.assign(new Error('unconfigured'),{code:'mp/unconfigured'});
+   await loadSDK();if(!firebase.apps.length)firebase.initializeApp(MP_FIREBASE);
+   const au=firebase.auth();try{await au.setPersistence(firebase.auth.Auth.Persistence.SESSION)}catch(e){}
+   const cred=au.currentUser?{user:au.currentUser}:await au.signInAnonymously();uid=cred.user.uid;
+   db=firebase.database();db.ref('.info/serverTimeOffset').on('value',s=>{off=s.val()||0});
+   db.ref('.info/connected').on('value',s=>{if(s.val()&&R&&MPS.on)presence()})})(),15000).finally(()=>{connecting=null});
+  return connecting}
+ const sub=(ref,ev,cb)=>{ref.on(ev,cb);subs.push(()=>ref.off(ev,cb))};
+ // ---------- room lifecycle ----------
+ function getNick(){const e=$('#mp_n');const v=((e&&e.value)||nick||'').trim().slice(0,14);if(!v){warn('Enter your name first.');return''}nick=v;try{localStorage.setItem('ipl27nick',v)}catch(x){}return v}
+ const gen=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+async function claimSeat(){for(let i=0;i<MP_MAX_PLAYERS;i++){const r=await R.child('seats/'+i).transaction(c=>c?(c===uid?c:undefined):uid).catch(()=>({committed:false}));if(r.committed)return i}return -1}
+ async function create(){if(MPS.on||busy)return;if(!getNick())return;busy=1;warn('Creating your room...',1);
+  try{await connect();let code='',n=0;for(;n<8;n++){code=gen();const s=await db.ref('rooms/'+code+'/meta').once('value');if(!s.exists())break}
+   if(n===8)throw new Error('codes');R=db.ref('rooms/'+code);
+   await R.child('meta').set({created:TS(),owner:uid});await R.child('host').set({uid,term:1});await R.child('hb').set(TS());
+   mySeat=await claimSeat();if(mySeat<0)throw new Error('seat');enter(code,true)}
+  catch(e){if(R){try{R.remove()}catch(x){}}R=null;warn(errMsg(e))}finally{busy=0}}
+ async function join(){if(MPS.on||busy)return;if(!getNick())return;const code=(($('#mp_c')||{}).value||'').trim().toUpperCase();
+  if(!/^[A-Z]{5}$/.test(code))return warn('Room codes have 5 letters, like ABCDE.');busy=1;warn('Joining room '+code+'...',1);
+  try{await connect();const s=await db.ref('rooms/'+code+'/meta').once('value');if(!s.exists())return warn('Room '+code+' was not found. Check the code and try again.');
+   R=db.ref('rooms/'+code);mySeat=await claimSeat();if(mySeat<0){R=null;return warn('Room '+code+' is full ('+MP_MAX_PLAYERS+' players).')}enter(code,false)}
+  catch(e){R=null;warn(errMsg(e))}finally{busy=0}}
+ function enter(code,isHost){save();vHush();S=null;LU.lu={};ft={};MPS.on=1;MPS.host=isHost?1:0;MPS.room=code;MPS.pub=pub;first=true;applied=-1;liveC=null;lastKey='';joinedAt=now();
+  presence();
+  sub(R.child('members'),'value',s=>{members=s.val()||{};chip();drawCard()});
+  sub(R.child('teams'),'value',s=>{teams=s.val()||{};onTeams()});
+  sub(R.child('host'),'value',s=>{hostInfo=s.val();if(!hostInfo&&!noneSince)noneSince=Date.now();if(hostInfo)noneSince=0;onHost()});
+  sub(R.child('hb'),'value',s=>{hbv=s.val()||0});
+  sub(R.child('state'),'value',s=>{if(!MPS.host)applyFull(s.val())});
+  sub(R.child('live'),'value',s=>{liveC=s.val();if(!MPS.host)applyLive()});
+  iv.push(setInterval(tickMP,2000));iv.push(setInterval(uiTick,250));
+  if(isHost)startHostDuties();
+  go('home');try{window.scrollTo(0,0)}catch(e){}warn(isHost?'Room '+code+' is ready. Share the code with your friends.':'You joined room '+code+'.',1)}
+ async function presence(){if(!R||!MPS.on)return;try{if(mySeat<0||(await R.child('seats/'+mySeat).once('value')).val()!==uid)mySeat=await claimSeat();if(mySeat<0){warn('Your seat in the room was lost and the room is now full.');return leave()}
+  const m=R.child('members/'+uid);m.onDisconnect().remove();R.child('seats/'+mySeat).onDisconnect().remove();await m.set({name:nick,joined:joinedAt,seat:mySeat});
+  if(want){const t=R.child('teams/'+want);t.transaction(c=>c?(c===uid?c:undefined):uid).then(r=>{if(r.committed)t.onDisconnect().remove()}).catch(()=>{})}}catch(e){}}
+ async function leave(){if(!MPS.on)return;const wasH=MPS.host,r=R,seat=mySeat;subs.forEach(f=>f());subs=[];iv.forEach(clearInterval);iv=[];if(cmdRef){cmdRef.off();cmdRef=null}
+  const t=myTeam();MPS.on=0;MPS.host=0;MPS.room='';MPS.pub=null;want=null;mySeat=-1;
+  try{r.child('members/'+uid).onDisconnect().cancel();if(seat>=0)r.child('seats/'+seat).onDisconnect().cancel();
+   if(t){r.child('teams/'+t).onDisconnect().cancel();await r.child('teams/'+t).remove()}
+   await r.child('members/'+uid).remove();if(seat>=0)await r.child('seats/'+seat).remove();if(wasH)await r.child('host').remove();
+   const left=await r.child('members').once('value');if(!left.exists())await r.remove()}catch(e){}
+  members={};teams={};hostInfo=null;R=null;
+  restoreSolo();go('home')}
+ function restoreSolo(){vHush();closePop();S=null;try{S=JSON.parse(localStorage.getItem('ipl27'))}catch(e){}
+  try{const v=JSON.parse(localStorage.getItem('ipl27lu'));LU=v&&v.lu?v:{lu:{},rr:LU.rr}}catch(e){}LU.rr=LU.rr||{};LU.rs=LU.rs||{};ft={};
+  if(!S)return;delete S.mp;S.cfg.allAI=false;S.manual=false;S.scout=false;S.auto=true;const c=S.cur;if(!c||S.phase!=='bid')return;delete c.ai;
+  if(c.st==='LIVE')c.dl=0;if(c.st==='SOLD'||c.st==='UNSOLD')setTimeout(nextPlayer,1500)}
+ // ---------- franchises ----------
+ async function claim(t){if(!MPS.on||myTeam()===t)return;const ref=R.child('teams/'+t),r=await ref.transaction(c=>c?undefined:uid);
+  if(!r.committed)return warn(t+' is already taken.');const old=myTeam();want=t;ref.onDisconnect().remove();
+  if(old&&old!==t){R.child('teams/'+old).onDisconnect().cancel();await R.child('teams/'+old).remove()}}
+ async function release(){const t=myTeam();if(!t)return;want=null;R.child('teams/'+t).onDisconnect().cancel();await R.child('teams/'+t).remove()}
+ function onTeams(){MPS.myTeam=myTeam();
+  if(MPS.host){syncHum()}else if(S){const mt=myTeam();if(mt)S.cfg.team=mt;if(S.cur)S.cur.passed=!!(mt&&S.cur.pt&&S.cur.pt[mt]);rp()}
+  homeForm();drawCard()}
+ function syncHum(){if(!S)return;S.mp=S.mp||{};const hum=Object.keys(teams).filter(t=>TM[t]);S.mp.room=MPS.room;S.mp.hum=hum;S.mp.own={};
+  hum.forEach(t=>{const m=members[teams[t]];S.mp.own[t]=m?m.name:'Player'});const mt=myTeam();if(mt)S.cfg.team=mt;
+  if(S.cur&&S.cur.ai)hum.forEach(t=>delete S.cur.ai[t]);pub();rp()}
+ // ---------- host side ----------
+ function startHostDuties(){cmdRef=R.child('cmds');cmdRef.remove().catch(()=>{}).then(()=>{if(MPS.on&&MPS.host)cmdRef.on('child_added',onCmd)})}
+ function onCmd(s){const m=s.val();s.ref.remove().catch(()=>{});if(!m||!S||!MPS.host||S.phase!=='bid')return;const c=S.cur;if(!c||m.lot!==c.id||teams[m.team]!==m.uid||!(S.mp&&S.mp.hum.includes(m.team)))return;
+  if(m.type==='bid'){if(c.st!=='LIVE'||(c.pt&&c.pt[m.team])||(m.team===S.cfg.team&&c.passed)||m.np!==nextP())return;bid(m.team)}
+  else if(m.type==='pass')hostPass(m.team)}
+ function hostPass(team){if(!S||S.phase!=='bid')return;let c=S.cur;if(!c||c.st==='SOLD'||c.st==='UNSOLD')return warn('This player has already been resolved.');
+  if(c.st==='UPCOMING'){startBidding();c=S.cur}if(c.st==='LIVE'&&rem(c)<=0)return team===S.cfg.team?warn('Bidding has closed for this player.'):undefined;c.pt=c.pt||{};if(c.pt[team])return;c.pt[team]=1;if(team===S.cfg.team)c.passed=true;if(c.ai)delete c.ai[team];note(team+' passed on '+nm(P(c.id)));
+  const hum=(S.mp&&S.mp.hum)||[];if(hum.length&&hum.every(t=>c.pt[t])){c.passed=true;c.bg=true;autoResolve(c)}else{save();rp()}}
+ function loadAsHost(st,lv){vHush();MPS.host=1;if(st&&st.json){try{S=clean(st.json)}catch(e){S=null}}
+  if(S){S.hist=[];S.mp=S.mp||{hum:[],own:{}};if(lv&&st&&lv.base===st.seq){try{const l=clean(lv.json);S.cur=l.cur;S.paused=l.paused;S.phase=l.phase;if(l.log&&l.log.length)S.log=l.log.concat(S.log.filter(x=>!l.log.includes(x))).slice(0,80)}catch(e){}}
+   const c=S.cur;if(c){delete c.ai;if(c.st==='LIVE'&&c.dl)c.dl-=off;c.passed=!!(myTeam()&&c.pt&&c.pt[myTeam()])}}
+  seq=st?st.seq:0;lastKey='';startHostDuties();if(S){syncHum();save();
+   const c=S.cur;if(S.phase==='bid'&&c&&S.auto){if(c.st==='SOLD'||c.st==='UNSOLD')setTimeout(nextPlayer,3500);else if(c.st==='UPCOMING')setTimeout(startBidding,800)}}
+  go(S?'auction':'home');warn('The previous host left. You are now the host.',1)}
+ function demote(){MPS.host=0;vHush();if(cmdRef){cmdRef.off();cmdRef=null}first=true;applied=-1;
+  Promise.all([R.child('state').once('value'),R.child('live').once('value')]).then(a=>{liveC=a[1].val();applyFull(a[0].val())})}
+ function onHost(){if(MPS.host&&hostInfo&&hostInfo.uid!==uid)demote();chip();drawCard()}
+ // ---------- publishing (host only) ----------
+ function bigKey(){const c=S.cur;return[S.phase,S.cs,S.round,S.unl,c&&c.id,c&&(c.st==='SOLD'||c.st==='UNSOLD'),Object.keys(S.res).length,S.mp.hum.join(),Object.values(S.mp.own).join(),S.cfg.allAI,S.manual,S.accel,S.auto].join('|')}
+ const liveObj=()=>({base:seq,json:JSON.stringify({cur:curOut(S.cur),paused:S.paused,phase:S.phase,log:S.log.slice(0,12)},REP)});
+ function pub(){if(pubT)return;pubT=setTimeout(()=>{pubT=0;publish()},150)}
+ function publish(){if(!MPS.on||!MPS.host||!S||!R)return;S.mp=S.mp||{hum:[],own:{}};S.mp.room=MPS.room;
+  try{const k=bigKey();if(k!==lastKey){lastKey=k;seq++;R.update({state:{seq,json:JSON.stringify(Object.assign({},S,{cur:curOut(S.cur)}),REP)},live:liveObj()}).catch(()=>{})}else R.child('live').set(liveObj()).catch(()=>{})}catch(e){}}
+ // ---------- client side ----------
+ function fixCur(c){if(!c)return;if(c.st==='LIVE'&&c.dl)c.dl-=off;const mt=myTeam();c.passed=!!(mt&&c.pt&&c.pt[mt]);c.t=c.st==='LIVE'?Math.max(0,rem(c)/1000):S.cfg.timer;delete c.ai}
+ let popT=0;
+ function closePop(){popT++;$('#ov').classList.remove('on')}
+ function pop(prev){const c=S&&S.cur;if(!prev||!c||(c.st!=='SOLD'&&c.st!=='UNSOLD')||(prev.id===c.id&&prev.st===c.st))return;const o=$('#ov'),ot=$('#ovt'),p=P(c.id),sold=c.st==='SOLD',id=c.id,
+   fc=l=>l>=100?'₹'+(l/100).toFixed(2)+' CRORE':'₹'+l+' LAKH',sm='<small style="font-size:.3em;display:block;line-height:1.25">';
+  ot.innerHTML=sold?'PLAYER SOLD!'+sm+'<span class="sd-n">'+nm(p)+'</span><br>SOLD TO: '+TM[c.by][0].toUpperCase()+'<br>FINAL BID: <span class="sd-p">'+fc(c.price)+'</span></small><span style="display:flex;justify-content:center;margin-top:10px">'+tlogo(c.by,84)+'</span>':'PLAYER UNSOLD'+sm+nm(p)+'</small>';
+  ot.style.color=sold?tcol(c.by):'var(--bad)';ot.style.borderColor=ot.style.color;ot.style.fontSize='clamp(36px,9vw,100px)';o.classList.add('on');
+  if(sold){beep(660,.4);beep(880,.5)}else beep(160,.5);const t=++popT,done=()=>{if(t===popT)o.classList.remove('on')},ms=S.accel?600:2600;
+  if(!(sold&&vSold(id,done,ms))){setTimeout(done,ms);if(!sold)vResult(id)}}
+ // keep the same lot object while it is the same lot, so the voice announces each player once
+ const snap=()=>S&&S.cur?{o:S.cur,id:S.cur.id,st:S.cur.st,n:(S.cur.bids||[]).length}:null;
+ const over=st=>st==='SOLD'||st==='UNSOLD';
+ function keep(prev){const c=S&&S.cur;if(!prev||!c||prev.id!==c.id||(over(prev.st)&&!over(c.st)))return;
+  const o=prev.o;if(o===c)return;Object.keys(o).forEach(k=>delete o[k]);S.cur=Object.assign(o,c)}
+ // after the screen is redrawn: speak what changed
+ function react(prev){const c=S&&S.cur;if(!prev||!c)return;
+  if(prev.id!==c.id&&!over(c.st))closePop();
+  const n=(c.bids||[]).length,had=prev.id===c.id?prev.n:0;if(c.st==='LIVE'&&!c.bg&&n>had){beep(300+Math.min(c.price,2000)/6,.08);vBid(c)}
+  pop(prev)}
+ function applyFull(val){if(MPS.host||!val||val.seq===applied)return;let o;try{o=clean(val.json)}catch(e){return}applied=val.seq;
+  const prev=snap();S=o;S.hist=[];S.mp=S.mp||{hum:[],own:{}};if(!TM[S.cfg.team])S.cfg.team=Object.keys(TM)[0];fixCur(S.cur);keep(prev);const mt=myTeam();if(mt)S.cfg.team=mt;
+  if(liveC&&liveC.base===applied)mergeLive();if(first){first=false;go('auction')}else{rp();drawCard();react(prev)}}
+ function applyLive(){if(MPS.host||!S||!liveC||liveC.base!==applied)return;let l;try{l=clean(liveC.json)}catch(e){return}
+  const prev=snap();if(mergeLive(l)){keep(prev);rp();react(prev)}}
+ function mergeLive(l){if(!l){try{l=clean(liveC.json)}catch(e){return false}}const was=snap();S.cur=l.cur;fixCur(S.cur);keep(was);S.paused=l.paused;S.phase=l.phase;
+  if(l.log&&l.log.length)S.log=l.log.concat((S.log||[]).filter(x=>!l.log.includes(x))).slice(0,80);return true}
+ function send(m){Promise.resolve(R.child('cmds').push(Object.assign({uid},m))).catch(()=>{})}
+ function uiTick(){if(!MPS.on||MPS.host||!S||!S.cur||S.phase!=='bid')return;const c=S.cur;if(c.st!=='LIVE')return;c.t=Math.max(0,rem(c)/1000);vClose(c,rem(c));
+  const an=$('#ann');if(an&&view==='auction'&&!c.bg){const t=announce(c);if(an.textContent!==t)an.textContent=t}
+  const e2=$('#tmr2');if(e2&&view==='auction')e2.textContent=c.t.toFixed(1)+'s';const e=$('#tmr');if(e&&view==='auction'){e.textContent=c.t.toFixed(1)+'s';e.style.color=c.t<3?'var(--bad)':''}}
+ // ---------- heartbeat and automatic host takeover ----------
+ function tickMP(){if(!MPS.on||!R)return;if(MPS.host){R.child('hb').set(TS()).catch(()=>{});return}
+  const none=!hostInfo&&noneSince&&Date.now()-noneSince>3000,stale=hostInfo&&hbv&&now()-hbv>9000;if(!none&&!stale)return;
+  const cand=Object.keys(members).filter(u=>!hostInfo||u!==hostInfo.uid).sort((a,b)=>((members[a]||{}).joined||1e18)-((members[b]||{}).joined||1e18)||(a<b?-1:1));
+  const long=(hbv&&now()-hbv>17000)||(none&&Date.now()-noneSince>9000);if(cand[0]===uid||long)takeover()}
+ async function takeover(){if(takingOver||!R)return;takingOver=true;
+  try{const seen=hostInfo,r=await R.child('host').transaction(c=>{if(!c)return{uid,term:1};if(seen&&c.uid===seen.uid&&c.term===seen.term)return{uid,term:c.term+1};return});
+   if(!r.committed)return;await R.child('hb').set(TS());await R.child('cmds').remove();const a=await Promise.all([R.child('state').once('value'),R.child('live').once('value')]);loadAsHost(a[0].val(),a[1].val())}
+  catch(e){}finally{takingOver=false}}
+ // ---------- interface ----------
+ const inviteURL=()=>{try{const l=window.location;return/^https?:$/.test(l.protocol)&&MPS.room?l.origin+l.pathname+'?room='+MPS.room:''}catch(e){return''}};
+ async function copyText(t,msg){try{await navigator.clipboard.writeText(t);warn(msg,1)}catch(e){try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();warn(msg,1)}catch(x){window.prompt('Copy this:',t)}}}
+ const copyCode=()=>copyText(MPS.room,'Room code '+MPS.room+' copied.');
+ const copyLink=()=>{const u=inviteURL();if(u)copyText(u,'Invite link copied.')};
+ function chip(){const e=$('#mpchip');if(e)e.textContent='ROOM '+MPS.room+' · '+Object.keys(members).length+' online'+(MPS.host?' · HOST':'')}
+ function drawCard(){const e=$('#mpcard');if(!e)return;
+  if(!MPS.on){
+   if(!configured()){e.innerHTML=`<div class="card"><h2 style="margin-bottom:6px">Play online with friends</h2><p class="mut">Online rooms are not switched on for this site yet.</p><p class="mut" style="font-size:12px">Website owner: add your Firebase web config to <b>MP_FIREBASE</b> in the page source and publish the database rules. Players do not need to do anything.</p></div>`;return}
+   e.innerHTML=`<div class="card"><h2 style="margin-bottom:6px">Play online with friends</h2><p class="mut">${urlRoom?'You were invited to room <b class="gold">'+urlRoom+'</b>. Enter your name and press Join room.':'Create a room and share the 5-letter code, or join a friend\'s room. Each player takes a franchise on their own phone or laptop. Franchises nobody takes are played by the AI.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label>Your name<input id="mp_n" value="${esc(nick)}" maxlength="14" placeholder="Your name"></label><button class="btn" onclick="MPUI.create()">Create room</button><label>Room code<input id="mp_c" value="${urlRoom}" maxlength="5" placeholder="ABCDE" autocomplete="off" style="text-transform:uppercase;width:110px"></label><button class="btn s" onclick="MPUI.join()">Join room</button></div></div>`;return}
+  const mt=myTeam(),nmU=u=>members[u]?esc(members[u].name):'?',url=inviteURL(),
+   plist=Object.keys(members).sort((a,b)=>((members[a]||{}).joined||1e18)-((members[b]||{}).joined||1e18)).map(u=>{const t=Object.keys(teams).find(x=>teams[x]===u);return`<span class="tag" style="margin:2px 4px 2px 0">${nmU(u)}${hostInfo&&u===hostInfo.uid?' (host)':''}${u===uid?' (you)':''}${t?' · '+t:''}</span>`}).join('');
+  e.innerHTML=`<div class="card"><div class="mut" style="font-size:12px;letter-spacing:2px">ROOM CODE <span class="tag">${MPS.host?'HOST':'PLAYER'}</span></div>
+  <div class="dsp gold" style="font-size:clamp(44px,12vw,72px);letter-spacing:10px;line-height:1.05;user-select:all">${MPS.room}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" onclick="MPUI.copyCode()">Copy room code</button>${url?'<button class="btn s" onclick="MPUI.copyLink()">Copy invite link</button>':''}</div>
+  <p class="mut" style="margin:6px 0 2px">Players in the room (${Object.keys(members).length}/${MP_MAX_PLAYERS}):</p><div>${plist||'<span class="mut">just you</span>'}</div>
+  <p class="mut" style="margin:8px 0">${S?'The auction is running.':MPS.host?'Take your franchise below, set the rules, then press Start auction.':'Take a franchise below. Waiting for the host to start.'}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${Object.keys(TM).map(t=>{const o=teams[t],mine=o===uid;return`<div class="card" style="display:block!important;flex:1 1 118px;min-width:118px;padding:8px;border-top:4px solid ${tcol(t)}"><b style="color:${tcol(t)}">${t}</b><div class="mut" style="font-size:12px">${o?(mine?'You':nmU(o)):'Free (AI plays it)'}</div>${mine?'<button class="btn s" onclick="MPUI.release()">Release</button>':!o?`<button class="btn" onclick="MPUI.claim('${t}')">Take</button>`:''}</div>`}).join('')}</div>
+  <p style="margin-top:10px">${S?'<button class="btn" onclick="go(\'auction\')">Open auction</button> ':''}<button class="btn s" onclick="MPUI.leave()">Leave room</button></p></div>`}
+ function homeForm(){if(view!=='home'||!MPS.on)return;const s=$('#c_team');if(!s)return;
+  if(MPS.host&&myTeam()){s.value=myTeam();s.disabled=true;document.querySelectorAll('.hp-pk').forEach(b=>b.disabled=true)}else{s.disabled=false;document.querySelectorAll('.hp-pk').forEach(b=>b.disabled=false)}hpSync();
+  document.querySelectorAll('#v button[onclick*="removeItem"]').forEach(b=>b.remove())}
+ // ---------- hooks into the existing page ----------
+ const _paint=window.paint;window.paint=function(){_paint();
+  const old=$('#mpbar');if(old)old.remove();if(MPS.on){const n=$('#nav');if(n)n.insertAdjacentHTML('afterend','<div id="mpbar" style="text-align:center;padding:6px 10px 0"><span class="tag" id="mpchip" style="cursor:pointer" onclick="go(\'home\')"></span></div>');chip()}
+  if(view==='home')homeCard()};
+ function homeCard(){const v=$('#v');if(!v||$('#mpcard'))return;const h='<div class="hp-setup" id="mpcard" style="margin-bottom:12px"></div>',at=v.querySelector('#setup');
+  if(MPS.on)v.insertAdjacentHTML('afterbegin',h);else if(at)at.parentElement.insertAdjacentHTML('beforebegin',h);else v.insertAdjacentHTML('beforeend',h);drawCard();homeForm()}
+ // Playing XI in a room: only the franchise this player holds
+ const _xi=window.XIView;window.XIView=function(){if(MPS.on&&!myTeam()){view='xi';$('#v').innerHTML='<h2>Playing XI</h2><div class="card" style="margin-top:10px"><p>Take a franchise in the room panel to build its Playing XI.</p><button class="btn" style="margin-top:8px" onclick="go(\'home\')">Open room</button></div>';return}return _xi.apply(this,arguments)};
+ const host=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){if(MPS.on&&!MPS.host)return warn('Only the host can do this in a multiplayer room.');return f.apply(this,arguments)}};
+ ['pause','nextPlayer','nextSet','undo','round2','startBidding','setMode','pickPlayer'].forEach(host);
+ const _start=window.start;window.start=function(){if(MPS.on&&!MPS.host)return warn('Only the host can start the auction.');if(MPS.on&&!myTeam())return warn('Take your franchise in the room panel first.');if(MPS.on)$('#c_team').value=myTeam();return _start.apply(this,arguments)};
+ const _ng=window.newGame;window.newGame=function(){_ng.apply(this,arguments);if(MPS.on&&MPS.host&&S){S.mp={room:MPS.room,hum:[],own:{}};lastKey='';syncHum()}};
+ const _tb=window.tryBid;window.tryBid=function(k){if(MPS.on&&MPS.host&&!myTeam())return warn('Take your franchise in the room panel first.');if(!(MPS.on&&!MPS.host))return _tb.apply(this,arguments);
+  if(!S||S.phase!=='bid')return;const c=S.cur,mt=myTeam();if(!mt)return warn('Take a franchise in the room panel first.');
+  if(c.st==='UPCOMING')return warn('The host has not opened bidding yet.');if(c.st==='PAUSED')return warn('The auction is paused.');if(c.st!=='LIVE')return warn('This player has already been resolved.');
+  if(c.passed)return warn('You passed on this player.');const np=nextP(),w=why(mt,P(c.id),np);if(w)return warn(w==='dup'?mt+' is already the highest bidder.':w);send({type:'bid',team:mt,lot:c.id,np})};
+ const _sp=window.skipPass;window.skipPass=function(){if(!MPS.on)return _sp.apply(this,arguments);if(!S||S.phase!=='bid')return;
+  if(MPS.host){if(!myTeam())return warn('Take your franchise in the room panel first.');return hostPass(S.cfg.team)}
+  const c=S.cur,mt=myTeam();if(!mt)return warn('Take a franchise in the room panel first.');if(c.st==='SOLD'||c.st==='UNSOLD')return warn('This player has already been resolved.');if(c.passed)return;
+  send({type:'pass',team:mt,lot:c.id});c.passed=true;warn('You passed on this player.',1);rp()};
+ window.MPUI={create,join,leave,claim,release,copyCode,copyLink};
+ // opened from an invite link: bring the join panel into view
+ if(urlRoom)setTimeout(()=>{const e=$('#mpcard');if(e)e.scrollIntoView({block:'start'})},300);
+})();
+
 paint();
 </script></body></html>
