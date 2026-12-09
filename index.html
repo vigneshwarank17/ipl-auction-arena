@@ -993,6 +993,18 @@ body:has(.hp){background:radial-gradient(1100px 520px at 78% -8%,rgba(47,123,255
 .ar-bb.dis{opacity:.35;cursor:not-allowed}.ar-bb:not(.dis):active{transform:scale(.97)}
 .ar-c.mine{border-color:rgba(182,240,140,.5)}
 .ar-tm{float:right;font:800 max(10px,2cqw)/1 'Barlow Condensed',Impact,sans-serif;color:#e7efe9;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.ar-st{aspect-ratio:1.18/1}.ar-ban{width:76%;top:6%;padding:2cqw 2.4cqw 2.2cqw;border-radius:2cqw}
+.ar-bc{font-size:max(8px,2.3cqw);padding:.7cqw 1.6cqw}.ar-tm{font-size:max(12px,3.6cqw)}
+.ar-bn{font-size:max(17px,5.6cqw);margin-top:.5cqw}.ar-bs{font-size:max(8.5px,2.3cqw);margin-top:1cqw;white-space:normal}
+.ar-br small{font-size:max(7.5px,2cqw)}.ar-br b{font-size:max(17px,5.8cqw)}.ar-pg{height:max(3px,.9cqw);margin-top:1.4cqw}
+.ar-pod{top:62%;width:19cqw}.ar-pill{top:73%;font-size:max(9px,2.5cqw)}
+.ar-dk{font-size:max(9px,2.6cqw)}.ar-s{width:15cqw}.ar-bd{font-size:max(9px,2.6cqw);top:-5cqw}.ar-tg{font-size:max(8px,2.3cqw);top:-6cqw}.ar-tg.o{font-size:max(6px,1.6cqw)}}
+/* Auction settings block removed from the home page (all fields stay in the DOM with their defaults; countdown 8s) */
+.hp-start .hp-sh,.hp-start .hp-saved{display:none!important}
+.hp-start .hp-setup:not(#mpcard){display:none}
+.hp-start .hp-setup:not(#mpcard) .card>*{display:none!important}
+#v:has(.hp-modes.in-room) .hp-start .hp-setup:not(#mpcard){display:block}
+#v:has(.hp-modes.in-room) .hp-start .hp-setup:not(#mpcard) .card>.btn:not(.s){display:block!important;width:100%}
 @media(prefers-reduced-motion:reduce){.ar *{animation:none!important;transition:none!important}}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
@@ -1246,7 +1258,7 @@ function hpInfo(id){const w=$('#hp-info');if(!w)return;w.hidden=false;
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;w.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}
 function hpInfoClose(){const w=$('#hp-info');if(w)w.hidden=true;const f=document.querySelector('.hp-foot');if(f)f.scrollIntoView({block:'end'})}
 // Start buttons take the visitor to the existing setup form (franchise + rules), whose own Start auction button calls start()
-function hpStart(){hpGo('setup');setTimeout(()=>{const t=$('#c_team');if(t)try{t.focus({preventScroll:true})}catch(e){}},600)}
+function hpStart(){if(MPS.on){hpGo('setup');return}start()}
 // Play-with-friends buttons take the visitor to the existing multiplayer card (or the lobby when already in a room)
 function hpMulti(){hpGo('hp-mp');setTimeout(()=>{const t=$('#mp_n');if(t)try{t.focus({preventScroll:true})}catch(e){}},600)}
 function hpSync(){const t=$('#c_team');if(!t)return;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===t.value)))}
