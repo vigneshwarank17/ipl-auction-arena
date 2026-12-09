@@ -987,6 +987,11 @@ body:has(.hp){background:radial-gradient(1100px 520px at 78% -8%,rgba(47,123,255
 .la-wrap>div[style*="overflow:auto"] .tag[style*="outline"]{outline:0!important;border-color:#f1c65a!important;color:#f1c65a!important;background:rgba(241,198,90,.08)!important}
 .la-wrap>div[style*="overflow:auto"] .tag[style*="var(--ok)"]{color:#b6f08c!important}
 .la-wrap>div[style*="overflow:auto"] .tag::before{display:none!important}
+.la-wrap>div[style*="overflow:auto"]{order:-4}.la-wrap>.ar{order:-3}.la-wrap>.dock{order:-2;position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;top:auto!important;max-width:760px;margin:0 auto!important;z-index:60;background:#0b120f!important;box-shadow:0 -10px 28px -6px #000}
+#v:has(.la-wrap>.dock){padding-bottom:110px}body:has(.la-wrap>.dock) #wn{bottom:112px}.la-wrap>.la{order:-1}
+.ar-bb{display:block;width:100%;margin-top:5px;padding:7px 2px;border:0;border-radius:7px;background:#b9eb9a;color:#0b1a10;font:800 12px/1.15 Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.ar-bb.dis{opacity:.35;cursor:not-allowed}.ar-bb:not(.dis):active{transform:scale(.97)}
+.ar-c.mine{border-color:rgba(182,240,140,.5)}
 .ar-tm{float:right;font:800 max(10px,2cqw)/1 'Barlow Condensed',Impact,sans-serif;color:#e7efe9;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.ar *{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -1412,8 +1417,7 @@ function laArena(c,by,np,res){try{const p=P(c.id),me=S.cfg.team,ids=setIds(S.cs)
  <div class="ar-st"><div class="ar-rail"></div><svg class="ar-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6f08c" stop-opacity=".02"/><stop offset="1" stop-color="#b6f08c" stop-opacity=".38"/></linearGradient><linearGradient id="ara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c65a" stop-opacity=".02"/><stop offset="1" stop-color="#f1c65a" stop-opacity=".26"/></linearGradient></defs>${cones}</svg>
  <div class="ar-ban"><span class="ar-tm" id="arsec"></span><span class="ar-bc" id="arch" data-d="${b.d}">${b.chip}</span><div class="ar-bm"><div><div class="ar-bn">${nm(p)}</div><div class="ar-bs">${p.role} · ${p.country} · ${fo(p)?'Overseas':'Indian'} · Base ${fm(p.res)}</div></div><div class="ar-br">${right}</div></div><div class="ar-pg"><i id="arpg" style="width:${laPct(c).toFixed(1)}%"></i></div></div>
  <div class="ar-pod">${AR_GV}</div>${pill}${seats}</div>
- <div class="ar-sp">${strip}</div>
- <details class="ar-rp"><summary>Remaining purses</summary><div>${AR_ORD.map(k=>`<span>${k} <b>${fm(S.tm[k].purse)}</b> · ${tot(k)}/${S.cfg.max}</span>`).join('')}</div></details></section>`}catch(e){return''}}
+ <div class="ar-sp">${strip}</div></section>`}catch(e){return''}}
 // read-only DOM refresh of the banner chip, bar and stage tint between renders (same pattern as the existing laFx)
 function laArFx(){try{if(view!=='auction'||!S||!S.cur||S.phase!=='bid')return;const c=S.cur,A=document.querySelector('.ar');if(!A||c.bg)return;
  if(c.st==='LIVE'||c.st==='PAUSED'){const k=laKind(announce(c));if(A.dataset.k!==k){A.dataset.k=k;const ch=$('#arch');if(ch)ch.textContent=k==='once'?'GOING ONCE…':k==='twice'?'GOING TWICE…':ch.dataset.d||ch.textContent}}
@@ -1423,7 +1427,7 @@ function laPanel(c,p,by,np,live){try{const me=S.cfg.team,t=S.tm[me],n=tot(me),mx
  pa=live&&!c.passed&&can(me,p,np)?`<div class="ar-pa"><span>Purse after this bid<b>${fm(t.purse-np)}</b></span></div>`:'',
  sp=`<div class="ar-pl">${AR_GI}<div><b class="t">${c.st==='SOLD'?'Sold':'Standing bid'}</b><small>${by?TM[by][0]+' at '+fm(c.price)+(by===me?' · you lead':''):'No bids yet · opening '+fm(c.price)}</small></div></div>`,
  sq=`<details class="ar-sq"${window.__arSq?' open':''} ontoggle="window.__arSq=this.open"><summary><span>Squad planner · ${TM[me][0]}</span><span>${n}/${mx}</span></summary><span class="pgb"><i style="width:${Math.min(100,n/mx*100).toFixed(0)}%"></i></span><div class="ls"><div>Overseas ${os}/${S.cfg.os} · Minimum squad ${S.cfg.min} · Purse ${fm(t.purse)}</div>${t.sq.map(id=>`<div>${nm(P(id))} <b>${S.res[id]?fm(S.res[id].price):''}</b></div>`).join('')||'<div>No players bought yet this auction</div>'}</div></details>`;
- return pa+sp+sq}catch(e){return''}}
+ return pa+sq}catch(e){return''}}
 function Auction(){if(!S)return Home();const sets=setsList(),N=sets.length;
  const strip=()=>`<div style="display:flex;gap:6px;overflow:auto;padding-bottom:6px">${sets.map((x,ci)=>{const st=ci<S.cs||(ci===S.cs&&S.phase==='setdone')||S.phase==='done'?'done':ci===S.cs?'cur':ci<=S.unl?'next':'lock';return`<span class="tag" title="${st==='done'?'Completed':st==='cur'?'Current set':st==='next'?'Unlocked':'Locked'}" style="padding:4px 10px;${st==='cur'?'outline:2px solid var(--gold);color:var(--gold)':st==='done'?'color:var(--ok)':st==='next'?'':'opacity:.4'}">${x} ${st==='done'?'✓':st==='cur'?'●':st==='next'?'▸':'🔒'}</span>`}).join('')}</div>`;
  if(S.phase==='done'){$('#v').innerHTML=`${statBar()}<div class="card"><h2 class="gold">SET ${P(S.q[S.q.length-1]).set} COMPLETED</h2><h2>Auction round complete</h2><p>${stats().sold.length} sold, ${stats().un.length} unsold.</p><button class="btn" onclick="go('results')">See results</button> <button class="btn s" onclick="round2()" ${stats().un.length?'':'disabled'}>Second round for unsold</button></div><h3 style="margin:14px 0 6px">All ${N} sets completed</h3>${strip()}`;return}
