@@ -940,6 +940,43 @@ button.xp.empty{cursor:pointer;font:inherit;color:inherit}button.xp.empty:hover{
 }
 @media(max-width:600px) and (max-height:800px){.xg{gap:4px}.xa{width:30px;height:30px}.xm{min-height:21px}.xp.empty .xa{width:32px;height:32px}}
 
+/* Playing XI: visual enhancement of player cards, empty slots, headings and pitch (look only) */
+.xg{gap:8px;padding-bottom:16px}
+.xg{border:1px solid rgba(255,255,255,.18);background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(2,10,8,.62) 100%),repeating-linear-gradient(0deg,#0f5a2b 0 44px,#13692f 44px 88px);box-shadow:inset 0 0 70px rgba(0,0,0,.5),0 10px 30px -12px #000}
+.xg::before{border:2px solid rgba(255,255,255,.3);box-shadow:inset 0 0 0 8px rgba(255,255,255,.04)}
+.xg::after{width:min(110px,22%);height:50%;background:linear-gradient(#fff,#fff) 50% 9%/70% 2px no-repeat,linear-gradient(#fff,#fff) 50% 91%/70% 2px no-repeat,linear-gradient(180deg,rgba(222,190,130,.26),rgba(196,160,104,.2));border:1px solid rgba(255,255,255,.16);border-radius:4px}
+.xbar{padding:5px 14px;border-radius:99px;background:rgba(5,12,30,.62);border:1px solid rgba(255,255,255,.14);align-self:center}
+.xrow h4{background:rgba(5,12,30,.78);border:1px solid rgba(245,184,46,.5);color:#f6dc92;box-shadow:0 2px 8px rgba(0,0,0,.35);font-weight:800}
+.xrow.xsub{border-top:1px solid rgba(255,255,255,.22)}.xrow.xsub h4{color:#a9cdff;border-color:rgba(37,131,255,.75)}
+.xp{position:relative;width:118px;padding:9px 6px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(17,29,62,.96),rgba(7,13,32,.96));border:1px solid rgba(255,255,255,.14);border-top:2px solid var(--c);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.xp:hover{transform:translateY(-2px);border-color:rgba(245,184,46,.7);box-shadow:0 10px 20px rgba(0,0,0,.5)}
+.xa{width:54px;height:54px;margin:0 auto 9px;font:800 19px 'Barlow Condensed',sans-serif;letter-spacing:.02em;border:2px solid var(--gold);background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--c) 70%,#2d4a8a),#0b1430 78%);box-shadow:0 0 0 2px rgba(7,13,32,.95),0 4px 10px rgba(0,0,0,.5)}
+.xsub .xa{border-color:#2583ff}
+.xm{font-size:13px;line-height:1.18;font-weight:600;min-height:30px;letter-spacing:.005em}
+.xp .xl{position:absolute;left:50%;top:56px;transform:translateX(-50%);margin:0;padding:1px 8px;border:1px solid #0b1430;background:linear-gradient(180deg,#ffd266,#f2a21a);box-shadow:0 2px 5px rgba(0,0,0,.4);font-size:10px;line-height:14px}
+.xsub .xl{background:linear-gradient(180deg,#7db4ff,#2583ff);color:#06122c}
+.xr{width:22px;height:22px;top:-4px;right:-6px;border:1.5px solid rgba(255,255,255,.85);background:#e5484d;box-shadow:0 2px 6px rgba(0,0,0,.5);font-size:15px;line-height:18px;padding:0}
+.xp.empty,button.xp.empty{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1.5px dashed rgba(255,255,255,.42);border-top:1.5px dashed rgba(255,255,255,.42);box-shadow:none;padding:10px 6px}
+.xp.empty .xa{border:2px solid rgba(255,255,255,.75);background:rgba(37,131,255,.28);box-shadow:inset 0 0 0 2px rgba(7,13,32,.5);font:300 32px/1 Barlow,sans-serif;margin-bottom:6px;transition:background .15s,transform .15s}
+.xp.empty:hover{border-color:var(--gold);transform:none}.xp.empty:hover .xa{background:rgba(245,184,46,.35);transform:scale(1.06)}
+.xp.empty .xm{min-height:0;font-size:12px;color:#e2efe6;font-weight:600}
+@media(max-width:600px){
+ .xg{padding:7px 3px 9px;gap:5px}
+ .xrow>div{gap:4px}
+ .xrow h4{font-size:9px}
+ .xrow+.xrow{padding-top:1px}
+ .xp{width:calc(22% - 4px);padding:4px 1px 4px;border-radius:10px;border-top-width:2px}
+ .xa{width:32px;height:32px;margin:0 auto 7px;font-size:12.5px;border-width:2px;box-shadow:0 0 0 1.5px rgba(7,13,32,.95),0 2px 6px rgba(0,0,0,.5)}
+ .xm{font-size:10px;min-height:22px;line-height:1.14;padding:0 1px}
+ .xp .xl{display:inline-block!important;top:26px;font-size:8px;line-height:11px;padding:0 6px}
+ .xr{width:20px;height:20px;top:-6px;right:-5px;font-size:13px;line-height:16px}
+ .xp.empty{padding:6px 1px}.xp.empty .xa{width:38px;height:38px;margin:0 auto;font-size:26px}.xp.empty .xm{display:none}
+ .xrow.xsub .xp{width:calc(19% - 4px)}.xrow.xsub .xa{width:30px;height:30px;font-size:12px}.xrow.xsub .xp .xl{top:24px;font-size:7.5px;padding:0 5px}.xrow.xsub .xm{font-size:9px;overflow-wrap:break-word;letter-spacing:-.01em}
+ @media(max-width:380px){.xrow.xsub .xm{font-size:8.5px}.xrow.xsub .xp{width:calc(19.4% - 3px)}.xrow.xsub>div{gap:3px}}
+ .xrow.xsub .xp.empty .xa{width:34px;height:34px}
+}
+@media(max-width:600px) and (max-height:800px){.xg{gap:3px}.xa{width:30px;height:30px}.xp .xl{top:24px}.xm{min-height:21px}.xp.empty .xa{width:34px;height:34px}}
+
 /* ---------- Auction Arena v2 (presentation only; reads S, never writes) ---------- */
 .ar{--g:#b6f08c;--gd:#6fae4e;--au:#f1c65a;--tx:#e7efe9;--mu:#9db0a4;--rd:#ef5b4d;position:relative;margin:10px 0 12px;border:1px solid rgba(182,240,140,.22);border-radius:16px;overflow:hidden;background:#0b120f;color:var(--tx);transition:border-color .4s}
 .ar[data-k=once],.ar[data-k=twice]{border-color:rgba(239,91,77,.7)}.ar[data-k=sold]{border-color:var(--g)}
