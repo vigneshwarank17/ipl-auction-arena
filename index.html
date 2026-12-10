@@ -977,6 +977,19 @@ button.xp.empty{cursor:pointer;font:inherit;color:inherit}button.xp.empty:hover{
 }
 @media(max-width:600px) and (max-height:800px){.xg{gap:3px}.xa{width:30px;height:30px}.xp .xl{top:24px}.xm{min-height:21px}.xp.empty .xa{width:34px;height:34px}}
 
+/* player photographs: transparent portraits cropped to a circle (XI) or a card (Full Squad); initials remain the fallback */
+.xa>.ph{grid-area:1/1;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 8%;background:radial-gradient(circle at 50% 30%,#2b4a8f,#0b1430)}
+.tcats.ph{grid-template-columns:minmax(0,1fr)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;padding:4px 0 6px}
+.pc2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px 6px 9px;border-radius:14px;border:1px solid var(--line);border-top:2px solid var(--gold);background:linear-gradient(180deg,rgba(23,38,80,.9),rgba(8,14,34,.95));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.pc2[onclick]{cursor:pointer}.pc2[onclick]:hover{border-color:rgba(245,184,46,.7)}
+.pcp{position:relative;width:100%;aspect-ratio:4/5;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--c) 55%,#35569c),#0b1430 80%);font:800 28px 'Barlow Condensed',Impact,sans-serif;color:#fff}
+.pcp .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.pcp .pcos{position:absolute;top:4px;right:5px;font-size:12px;font-style:normal;line-height:1}
+.pcn{font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.pc2 .pd{font-size:11.5px;line-height:1.2}
+.pc2 .pp{font-size:14px}
+@media(max-width:560px){.tcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pc2{padding:5px 3px 7px;border-radius:11px}.pcn{font-size:12px}.pc2 .pd{font-size:10px}.pc2 .pp{font-size:12.5px}.pcp{border-radius:8px}}
+
 /* ---------- Auction Arena v2 (presentation only; reads S, never writes) ---------- */
 .ar{--g:#b6f08c;--gd:#6fae4e;--au:#f1c65a;--tx:#e7efe9;--mu:#9db0a4;--rd:#ef5b4d;position:relative;margin:10px 0 12px;border:1px solid rgba(182,240,140,.22);border-radius:16px;overflow:hidden;background:#0b120f;color:var(--tx);transition:border-color .4s}
 .ar[data-k=once],.ar[data-k=twice]{border-color:rgba(239,91,77,.7)}.ar[data-k=sold]{border-color:var(--g)}
@@ -1570,20 +1583,22 @@ function tmxDesc(x,bought){const sp=x.sp||[],h=a=>sp.includes(a),p=x.role;
  if(p==='ALL-ROUNDER'){const ba=h('BATTING ALL-ROUNDER'),bo=h('BOWLING ALL-ROUNDER'),ty=ba&&!bo?'Batting AR':bo&&!ba?'Bowling AR':'All-rounder';return st?ty+' · '+st:ty}
  if(p==='BOWLER')return bought?(st?st+' Bowler':'Bowler'):st;
  return'Role needs review'}
+function tmxCard(x,price,bought,k){const d=tmxDesc(x,bought),ov=x.os?' <i class="ov" title="Overseas player">✈️</i>':'';
+ return`<li class="pc2"${x.src==='Auction'?` onclick="prof(${x.id})"`:''}><div class="pcp" style="--c:${tcol(k)}"><span>${xiInit(x.name)}</span>${phImg(x.name,k)}${x.os?'<i class="pcos" title="Overseas player">✈️</i>':''}</div><b class="pcn">${x.name.replace(/ \(T\)/,'')}</b>${d?`<small class="pd">${d}</small>`:''}<span class="pp">${fm(price)}</span></li>`}
 function tmxRow(x,price,bought){const d=tmxDesc(x,bought),ov=x.os?'<i class="ov" title="Overseas player">✈️</i>':'';
  return`<li class="pr"${x.src==='Auction'?` onclick="prof(${x.id})"`:''}><span><b>${x.name}</b>${ov}${d?` <span class="pd">(${d})</span>`:''}</span><span class="pp">${fm(price)}</span></li>`}
 function Teams(){const k=ft.t||(S?S.cfg.team:'CSK'),cf=S?S.cfg:{max:25,os:8},t=S?S.tm[k]:{purse:CAP[k],start:CAP[k],sq:[]},rt=RET[k],pl=t.sq.map(P),
  n=rt.length+pl.length,o=rt.filter(r=>r.os).length+pl.filter(fo).length,x=slotsOf(n,o,cf.max,cf.os),spent=t.start-t.purse,pc=f=>pl.filter(f).length;
  const sq=squadOf(k),ret=sq.filter(z=>z.src==='Retained'),buy=sq.filter(z=>z.src==='Auction');
  const groups=l=>{const g=TMX_CATS.map(c=>[c,l.filter(z=>z.role===c[0])]),u=l.filter(z=>!z.role);if(u.length)g.push([['NONE','Role not set','#f59e0b'],u]);return g};
- const block=(c,a,price,bought,hide)=>hide&&!a.length?'':`<div class="tc"><h4><i class="dot" style="--k:${c[2]}"></i>${c[1]}<em>${a.length}</em></h4><ul>${a.map(z=>tmxRow(z,price(z),bought)).join('')||'<li class="pr mut">None</li>'}</ul></div>`;
+ const block=(c,a,price,bought,hide)=>hide&&!a.length?'':`<div class="tc"><h4><i class="dot" style="--k:${c[2]}"></i>${c[1]}<em>${a.length}</em></h4><ul class="${k==='CSK'?'tcards':''}">${a.map(z=>k==='CSK'?tmxCard(z,price(z),bought,k):tmxRow(z,price(z),bought)).join('')||'<li class="pr mut">None</li>'}</ul></div>`;
  const rp2=z=>RET[k][+z.id.split(':')[1]].s,bp=z=>S.res[z.id].price;
  const tile=(v,l,c)=>`<div class="ts"><b${c?` class="${c}"`:''}>${v}</b><span>${l}</span></div>`;
  $('#v').innerHTML=`<div class="tv"><div style="display:flex;gap:6px;overflow:auto">${Object.keys(TM).map(y=>`<button class="btn ${y===k?'':'s'}" onclick="ft.t='${y}';Teams()">${y}</button>`).join('')}</div>
  <div class="tm" style="--c:${tcol(k)};margin:10px 0"><div class="tmh">${tlogo(k,40)}<h2>${TM[k][0]}</h2></div><div class="tms">${tile(fm(t.purse),'current purse','gold')}${tile(fm(t.start),'starting purse')}${tile(fm(spent),'auction spending')}${tile(n+'/'+cf.max,'squad size')}${tile(o+'/'+cf.os,'overseas players')}${tile(x.sl,'squad slots left')}${tile(x.os,'overseas slots left')}${tile(x.dm,'domestic slots left')}${tile(rt.length+' + '+pl.length,'retained + bought')}
  <div class="ts w2"><b class="r">${pc(y=>y.role==='BATTER')} BAT · ${pc(y=>y.role==='BOWLER')} BOWL · ${pc(y=>y.role==='ALL-ROUNDER')} AR · ${pc(y=>y.role==='WICKETKEEPER')} WK</b><span>auction buys by primary role</span></div></div></div>
- <section class="tsec" style="--sc:var(--gold)"><div class="tsh"><h3>RETAINED PLAYERS</h3><span class="tcount">${ret.length}</span></div><div class="tcats">${groups(ret).map(g=>block(g[0],g[1],rp2,false,g[0][0]==='NONE')).join('')}</div></section>
- <section class="tsec" style="--sc:${tcol(k)}"><div class="tsh"><h3>BOUGHT IN AUCTION</h3><span class="tcount">${buy.length}</span></div>${buy.length?`<div class="tcats">${groups(buy).map(g=>block(g[0],g[1],bp,true,true)).join('')}</div>`:'<div class="tempty">No players bought yet. Players this franchise wins at auction will appear here.</div>'}</section></div>`}
+ <section class="tsec" style="--sc:var(--gold)"><div class="tsh"><h3>RETAINED PLAYERS</h3><span class="tcount">${ret.length}</span></div><div class="tcats${k==='CSK'?' ph':''}">${groups(ret).map(g=>block(g[0],g[1],rp2,false,g[0][0]==='NONE')).join('')}</div></section>
+ <section class="tsec" style="--sc:${tcol(k)}"><div class="tsh"><h3>BOUGHT IN AUCTION</h3><span class="tcount">${buy.length}</span></div>${buy.length?`<div class="tcats${k==='CSK'?' ph':''}">${groups(buy).map(g=>block(g[0],g[1],bp,true,true)).join('')}</div>`:'<div class="tempty">No players bought yet. Players this franchise wins at auction will appear here.</div>'}</section></div>`}
 function csv(){const h='Serial,Set,Name,Country,Role,Class,Reserve_L,Result,Team,Price_L';return h+'\n'+D.map(p=>{const r=S.res[p.sr]||{};return[p.sr,p.code,'"'+p.name+'"',p.country,p.role,p.cls,p.res,r.st||'pending',r.team||'',r.price||''].join(',')}).join('\n')}
 function Results(){const st=stats(),L=st.sold.map(x=>({p:P(+x[0]),...x[1]})).sort((a,b)=>b.price-a.price);
  const ind=L.find(x=>!fo(x.p)),ov=L.find(x=>fo(x.p)),sp=k=>S?S.tm[k].start-S.tm[k].purse:0,top=Object.keys(TM).sort((a,b)=>sp(b)-sp(a))[0];
@@ -1618,6 +1633,12 @@ function xiConfirm(k){const l=lineup(k),sq=squadOf(k),os=l.xi.filter(i=>sq.find(
 function xiReset(k){if(ft.rs!==k){ft.rs=k;warn('Click Reset Lineup again to confirm. Auction results, squads and purse are not affected.');return XIView()}LU.lu[k]=emptyL();ft.rs=null;ft.edit=true;ft.ph='xi';saveLU();XIView()}
 function setRole(id,v){if(v)LU.rr[id]=v;else delete LU.rr[id];saveLU();XIView()}
 // display helpers for the ground view
+// ---- Player photographs (presentation only). Photos are per franchise and matched on the exact full player name.
+// Files live in the players/ folder next to this HTML file. A player without an entry, or whose file fails to load, keeps the initials fallback.
+const PLAYER_PHOTOS={CSK:{'urvil patel':'players/urvil-patel.png','ramakrishna ghosh':'players/ramakrishna-ghosh.png','shivam dube':'players/shivam-dube.png','jamie overton':'players/jamie-overton.png','akeal hosein':'players/akeal-hosein.png','mukesh choudhary':'players/mukesh-choudhary.png','gurjapneet singh':'players/gurjapneet-singh.png','shreyas gopal':'players/shreyas-gopal.png','noor ahmad':'players/noor-ahmad.png','jack edwards':'players/jack-edwards.png','liam livingstone':'players/liam-livingstone.png','anshul kamboj':'players/anshul-kamboj.png','dewald brevis':'players/dewald-brevis.png','ruturaj gaikwad':'players/ruturaj-gaikwad.png','sanju samson':'players/sanju-samson.png','rahul chahar':'players/rahul-chahar.png','kartik sharma':'players/kartik-sharma.png','ayush mhatre':'players/ayush-mhatre.png','sarfaraz khan':'players/sarfaraz-khan.png'}};
+const phKey=n=>String(n||'').replace(/\(T\)/g,'').toLowerCase().replace(/[^a-z]+/g,' ').trim();
+const phUrl=(n,team)=>{const m=PLAYER_PHOTOS[team];return m&&m[phKey(n)]?String(m[phKey(n)]):''};
+const phImg=(n,team)=>{const u=phUrl(n,team);return u?`<img class="ph" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''};
 const xiInit=n=>n.replace(/\(T\)/,'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const SHx={WICKETKEEPER:'WK',BATTER:'BAT','ALL-ROUNDER':'AR',BOWLER:'BOWL'};
 function xiHead(k,n,size){return`<div class="xh" style="--c:${tcol(k)}">${tlogo(k,64)}<div class="xt"><span>${TM[k][0]}</span><h2>Playing XI</h2></div><div class="xn ${n===11?'full':''}"><b>${n}/11</b><span>players</span></div></div>
@@ -1627,7 +1648,7 @@ function xiPop(t){ft.pop=t||null;XIView()}
 function xiPick(id){const k=ft.x,t=ft.pop,l=lineup(k),n0=l.xi.length+l.sub.length;ft.pop=null;xiSet(k,id,t);const l2=lineup(k);if(l2.xi.length+l2.sub.length===n0)ft.pop=t}
 function xiGround(k,xi,sub){const rows=[['WICKETKEEPER','WK','Wicketkeepers'],['BATTER','BAT','Batters'],['ALL-ROUNDER','AR','All-rounders'],['BOWLER','BOWL','Bowlers']];if(xi.some(x=>!x.role))rows.push(['','?','Role not set']);
  const q=s=>JSON.stringify(s).replace(/'/g,'&#39;'),
- card=(x,r,kind)=>`<div class="xp"><div class="xa">${xiInit(x.name)}<button class="xr" aria-label="Remove ${x.name}" onclick='xiSet("${k}",${q(x.id)},"${kind}")'>−</button></div><div class="xm">${x.name}${x.os?' <span title="Overseas">✈️</span>':''}</div><span class="xl">${r}</span></div>`,
+ card=(x,r,kind)=>`<div class="xp"><div class="xa">${xiInit(x.name)}${phImg(x.name,k)}<button class="xr" aria-label="Remove ${x.name}" onclick='xiSet("${k}",${q(x.id)},"${kind}")'>−</button></div><div class="xm">${x.name}${x.os?' <span title="Overseas">✈️</span>':''}</div><span class="xl">${r}</span></div>`,
  plus=t=>`<button type="button" class="xp empty" aria-label="Add a player" onclick="xiPop('${t}')"><div class="xa">+</div><div class="xm">Add</div></button>`;
  let rem=11-xi.length;const plan=rows.map(r=>{const a=xi.filter(x=>(x.role||'')===r[0]),e=Math.min(Math.max(0,(XI_DEF[r[0]]||0)-a.length),rem);rem-=e;return{r,a,e}});if(rem>0)plan[1].e+=rem;
  const oi=xi.filter(x=>x.os).length,l=lineup(k);
@@ -1636,7 +1657,7 @@ function xiGround(k,xi,sub){const rows=[['WICKETKEEPER','WK','Wicketkeepers'],['
  <div class="xrow xsub"><h4>IMPACT SUBSTITUTES</h4><div>${sub.map(x=>card(x,SHx[x.role]||'?','sub')).join('')}${plus('sub').repeat(Math.max(0,5-sub.length))}</div></div></div>`}
 function xiPopup(k,sq,l,t){const G=[['WICKETKEEPER','WK'],['BATTER','BAT'],['ALL-ROUNDER','AR'],['BOWLER','BOWL'],['NONE','NO ROLE']],q=s=>JSON.stringify(s).replace(/'/g,'&#39;'),
  used=id=>l.xi.includes(id)?'In Playing XI':l.sub.includes(id)?'Impact Substitute':'';
- const body=G.map(g=>{const a=sq.filter(x=>(x.role||'NONE')===g[0]);if(!a.length)return'';return`<h5>${g[1]} · ${a.length}</h5>`+a.map(x=>{const u=used(x.id);return`<div class="xo${u?' dis':''}"><div class="xa sm">${xiInit(x.name)}</div><div class="xi2"><b>${x.name}${x.os?' ✈️':''}</b><small>${SHx[x.role]||'No role'} · ${x.nat}${x.os&&x.nat!=='Overseas'?' · Overseas':''} · ${x.src==='Retained'?'Retained':'Auction buy'}</small>${!x.role?`<select onchange='setRole(${q(x.id)},this.value)'><option value="">set role</option>${Object.keys(RLB).map(r=>`<option value="${r}">${RLB[r]}</option>`).join('')}</select>`:''}</div>${u?`<span class="xu">${u}</span>`:`<button type="button" class="xad" onclick='xiPick(${q(x.id)})'>Select</button>`}</div>`}).join('')}).join('');
+ const body=G.map(g=>{const a=sq.filter(x=>(x.role||'NONE')===g[0]);if(!a.length)return'';return`<h5>${g[1]} · ${a.length}</h5>`+a.map(x=>{const u=used(x.id);return`<div class="xo${u?' dis':''}"><div class="xa sm">${xiInit(x.name)}${phImg(x.name,k)}</div><div class="xi2"><b>${x.name}${x.os?' ✈️':''}</b><small>${SHx[x.role]||'No role'} · ${x.nat}${x.os&&x.nat!=='Overseas'?' · Overseas':''} · ${x.src==='Retained'?'Retained':'Auction buy'}</small>${!x.role?`<select onchange='setRole(${q(x.id)},this.value)'><option value="">set role</option>${Object.keys(RLB).map(r=>`<option value="${r}">${RLB[r]}</option>`).join('')}</select>`:''}</div>${u?`<span class="xu">${u}</span>`:`<button type="button" class="xad" onclick='xiPick(${q(x.id)})'>Select</button>`}</div>`}).join('')}).join('');
  return`<div class="xov" onclick="if(event.target===this)xiPop(null)" role="dialog" aria-modal="true"><div class="xpop"><div class="xph"><div><b>${t==='sub'?'Add Impact Substitute':'Add to Playing XI'}</b><small>${TM[k][0]} squad · ${sq.length} players</small></div><button type="button" class="xcl" aria-label="Close" onclick="xiPop(null)">✕</button></div><div class="xpb">${body||'<div class="mut">No players in this squad yet.</div>'}</div><button type="button" class="btn s xcn" onclick="xiPop(null)">Cancel</button></div></div>`}
 function XIView(){if(view!=='xi')ft.pop=null;view='xi';
  if(!S){$('#v').innerHTML=`<h2>Playing XI</h2><div class="card" style="margin-top:10px"><p>Choose your franchise and start an auction to build its Playing XI.</p><button class="btn" style="margin-top:8px" onclick="go('home')">Choose franchise</button></div>`;return}
