@@ -685,7 +685,8 @@ body:has(.hp){background:radial-gradient(1100px 520px at 78% -8%,rgba(47,123,255
 .hp-mini-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .hp-mini-pk{padding:8px 2px;gap:4px;font-size:12px;border-radius:10px;min-height:56px}
 .hp-modes.in-room .hp-mini{display:none}
-@media(max-width:780px){.hp-mini{display:none}}
+@media(max-width:780px){.hp-mini-pk{min-height:60px}.hp-mini.need{padding:10px;margin-inline:-10px;border-radius:14px;box-shadow:0 0 0 2px var(--gold)}}
+.hp-mini.need p{color:var(--gold)}
 @media(max-width:380px){.mp-pane .btn{padding:0 14px;font-size:18px}.mp-pane .mp-code{letter-spacing:.24em;padding-left:calc(14px + .24em)}.mp-pane .mp-code::placeholder{letter-spacing:.24em}}
 
 /* sections below the cards */
@@ -1230,13 +1231,13 @@ button.xp.empty{cursor:pointer;font:inherit;color:inherit}button.xp.empty:hover{
 .la-wrap .hist .fi.so::after{content:"SOLD";background:var(--gold);color:#1a1000}
 .la-wrap .hist .fi.un::after{content:"UNSOLD";background:rgba(255,77,94,.18);color:#ff8a96;border:1px solid rgba(255,77,94,.5)}
 .la-wrap .hist .fi.un{border-color:rgba(255,77,94,.3);background:rgba(255,77,94,.06)}
-/* ---- Mobile/tablet: Start / Pause / Resume row sits right above the arena (CSS-only reorder, same buttons) ---- */
+/* ---- Mobile/tablet: Start / Pause / Resume / Accelerate sit directly below the arena and all franchise tiles (CSS-only reorder, same buttons) ---- */
 @media(max-width:999px){
  .la-wrap .la,.la-wrap .la-bid{display:contents}
  .la-wrap{grid-template-columns:minmax(0,1fr)}
  .la-wrap .la-ctl,.la-wrap .la-spot,.la-wrap .la-amtw{grid-area:auto;grid-column:1/-1;min-width:0}
- .la-wrap .la-ctl{order:-3;padding:8px;border:1px solid rgba(241,198,90,.22);border-radius:12px;background:#0a1230;box-shadow:0 12px 28px -20px #000}
- .la-wrap>.ar{order:-2}
+ .la-wrap .la-ctl{order:-2;padding:8px;border:1px solid rgba(241,198,90,.22);border-radius:12px;background:#0a1230;box-shadow:0 12px 28px -20px #000}
+ .la-wrap>.ar{order:-3}
  .la-wrap .la-spot,.la-wrap .la-amtw{order:-1}
  .la-wrap .la-amtw{padding:14px;border:1px solid rgba(241,198,90,.22);border-radius:14px;background:linear-gradient(160deg,#14224f,#0a1230);grid-template-columns:minmax(0,1fr);overflow:hidden}
  .la-wrap .la-amt{font-size:clamp(40px,8vw,64px);max-width:100%}
@@ -1566,11 +1567,15 @@ function hpInfo(id){const w=$('#hp-info');if(!w)return;w.hidden=false;
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;w.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}
 function hpInfoClose(){const w=$('#hp-info');if(w)w.hidden=true;const f=document.querySelector('.hp-foot');if(f)f.scrollIntoView({block:'end'})}
 // Start buttons take the visitor to the existing setup form (franchise + rules), whose own Start auction button calls start()
-function hpStart(){if(MPS.on){hpGo('setup');return}start()}
+let hpAsk=false;
+function hpHint(o){const m=$('.hp-mini');if(m)m.classList.toggle('need',!!o)}
+// Play solo CTAs: on phones the visitor is taken to the franchise picker first (no default team); wider screens keep the original quick start
+function hpPlay(){if(!MPS.on&&matchMedia('(max-width:780px)').matches){hpAsk=true;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed','false'));hpHint(false);hpGo('hp-solo');return}hpStart()}
+function hpStart(){if(MPS.on){hpGo('setup');return}if(hpAsk){hpHint(true);const m=$('.hp-mini');if(m)m.scrollIntoView({block:'center'});return}start()}
 // Play-with-friends buttons take the visitor to the existing multiplayer card (or the lobby when already in a room)
 function hpMulti(){hpGo('hp-mp');setTimeout(()=>{const t=$('#mp_n');if(t)try{t.focus({preventScroll:true})}catch(e){}},600)}
-function hpSync(){const t=$('#c_team');if(!t)return;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===t.value)))}
-function hpPick(k){const t=$('#c_team');if(t){t.value=k;hpSync()}}
+function hpSync(){const t=$('#c_team');if(!t)return;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed',String(!hpAsk&&b.dataset.k===t.value)))}
+function hpPick(k){hpAsk=false;hpHint(false);const t=$('#c_team');if(t){t.value=k;hpSync()}}
 // Landing navigation. The original app views stay reachable through the Game menu.
 function hpNav(){const N={auction:'Live Auction',db:'Players',teams:'Teams',xi:'Playing XI',scout:'Franchise Status',results:'Results',stats:'Statistics'},
  L=[['hp-top','Home'],['hp-modes','Game Modes'],['hp-how','How to Play'],['hp-features','Features'],['hp-about','About']];
@@ -1599,7 +1604,7 @@ function Home(){const st=S?stats():{sold:[],un:[],spend:0,rem:D.length},nT=Objec
    <p class="hp-kicker">IPL 2027 Mini Auction Arena</p>
    <h1 class="hp-h1" id="hp-h1"><span>Your team.</span><span>Your strategy.</span><span class="hp-g">Your auction.</span></h1>
    <p class="hp-lead">Experience the ultimate IPL auction simulator. Build your squad, manage your purse and compete for cricket's biggest stars.</p>
-   <div class="hp-btns hp-hero-btns"><button type="button" class="hp-b hp-b1" onclick="hpStart()">${hpI('play',20)}<span>Play solo</span></button><button type="button" class="hp-b hp-b2" onclick="hpMulti()">${hpI('users',20)}<span>Play with friends</span></button></div></div>
+   <div class="hp-btns hp-hero-btns"><button type="button" class="hp-b hp-b1" onclick="hpPlay()">${hpI('play',20)}<span>Play solo</span></button><button type="button" class="hp-b hp-b2" onclick="hpMulti()">${hpI('users',20)}<span>Play with friends</span></button></div></div>
    <div class="hp-stage" role="img" aria-label="Sample player cards from the auction list">
     ${top.map((p,i)=>`<div class="hp-lc" style="--tx:${['-16%','14%','-4%'][i]};--ty:${['-130px','0px','130px'][i]};--r:${['-6deg','5deg','-2deg'][i]};--d:${[.05,.2,.35][i]}s"><div class="hp-lc-h"><span class="hp-av">${hpAv(p)}</span><div><strong>${nm(p)}</strong><small>${p.role} · ${p.country}</small></div></div><div class="hp-lc-f"><span>Base price</span><b>${fm(p.res)}</b></div></div>`).join('')}
     <p class="hp-cap">Sample lots from the ${D.length}-player auction list</p></div></div></section>`,
@@ -1647,7 +1652,7 @@ function Home(){const st=S?stats():{sold:[],un:[],spend:0,rem:D.length},nT=Objec
   <div class="hp-fg">${feats.map(f=>`<div class="hp-fc"><span class="hp-ico bl">${hpI(f[0],24)}</span><div><h3>${f[1]}</h3><p>${f[2]}</p></div></div>`).join('')}</div></section>
 
  <section class="hp-sec"><div class="hp-final"><h2>Ready to own the auction?</h2><p>Start a solo auction now, or open a room and bring your friends.</p>
-  <div class="hp-btns hp-final-btns"><button type="button" class="hp-b hp-b1" onclick="hpStart()">${hpI('play',20)}<span>Play solo</span></button><button type="button" class="hp-b hp-b2" onclick="hpMulti()">${hpI('users',20)}<span>Play with friends</span></button></div></div></section>
+  <div class="hp-btns hp-final-btns"><button type="button" class="hp-b hp-b1" onclick="hpPlay()">${hpI('play',20)}<span>Play solo</span></button><button type="button" class="hp-b hp-b2" onclick="hpMulti()">${hpI('users',20)}<span>Play with friends</span></button></div></div></section>
 
  <div class="hp-info" id="hp-info" hidden><div class="hp-tabs" role="group" aria-label="More about the simulator">${[['hp-preview','Auction Preview'],['hp-about','About']].map(t=>`<button type="button" class="hp-tab" data-t="${t[0]}" aria-pressed="false" onclick="hpInfo('${t[0]}')">${t[1]}</button>`).join('')}<button type="button" class="hp-tab hp-x" onclick="hpInfoClose()">Close</button></div>
  <section class="hp-sec" id="hp-preview"><div class="hp-sh"><h2>Inside the auction room</h2><p>A look at the live auction screen with sample values. You bid for real once you start.</p></div>
