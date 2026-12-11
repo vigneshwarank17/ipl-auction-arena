@@ -1207,6 +1207,42 @@ button.xp.empty{cursor:pointer;font:inherit;color:inherit}button.xp.empty:hover{
 .la-wrap .hist .sale{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px}
 .la-wrap .hist .hs{font:800 10px Barlow,sans-serif;font-style:normal;letter-spacing:.08em;padding:2px 6px;border-radius:5px;background:var(--gold);color:#1a1000}
 @media(max-width:560px){.la-wrap .hist .sale{grid-template-columns:auto minmax(0,1fr) auto}.la-wrap .hist .sale>b:last-child{grid-column:2/-1}}
+/* ---- Live Auction: bidding controls polish (primary = gold, secondary = navy) + UNSOLD/SOLD badges ---- */
+@keyframes nvBidGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 12px 26px -12px rgba(241,198,90,.6)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.3),0 14px 34px -8px rgba(241,198,90,.95)}}
+.la-wrap .dk-b{gap:10px}.la-wrap .dk-b .btn{min-height:56px;touch-action:manipulation}
+.la-wrap .dock .dk-bid{flex:1.5;font-size:clamp(19px,5.2vw,24px);letter-spacing:.04em}
+.la-wrap .dock .dk-bid:not(.dis){animation:nvBidGlow 2.4s ease-in-out infinite;transition:transform .15s,filter .15s}
+.la-wrap .dock .dk-bid:not(.dis):hover{filter:brightness(1.07);transform:translateY(-1px)}
+.la-wrap .dock .dk-bid:not(.dis):active,.la-wrap .dock .dk-skip:not(.dis):active{transform:scale(.97);filter:brightness(.95)}
+.la-wrap .dock .dk-skip{flex:.8;font-size:clamp(17px,4.6vw,20px);border-color:rgba(143,160,200,.35)!important;transition:transform .15s,background .15s,border-color .15s}
+.la-wrap .dock .dk-skip:not(.dis):hover{background:#16264f!important;border-color:var(--gold)!important}
+.la-wrap .dock .dk-bid.dis{background:#16264f!important;color:#7f90bd!important;opacity:1;filter:none;animation:none;box-shadow:none}
+.la-wrap .dock .dk-bid.dis::before{opacity:.5}
+.la-wrap .dock .dk-skip.dis{opacity:.5;filter:none}
+.la-wrap .la-ctl .btn{min-height:48px;touch-action:manipulation}
+.la-wrap .la-ctl .btn:not(.s):not(.dis):hover{filter:brightness(1.07);transform:translateY(-1px)}
+.la-wrap .la-ctl .btn.s:not(.dis):hover{border-color:var(--gold);background:#16264f}
+.la-wrap .la-ctl .btn.dis{opacity:1;filter:none;background:#0d1634;color:#7f90bd;border:1px dashed rgba(143,160,200,.35)}
+.la-wrap .dk-b .btn:focus-visible,.la-wrap .la-ctl .btn:focus-visible,.ar-bb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:none){.ar-bb{min-height:34px;padding:9px 2px}}
+.la-wrap .hist .fi{padding-right:66px}
+.la-wrap .hist .fi.so::after,.la-wrap .hist .fi.un::after{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:2px 7px;border-radius:5px;font:800 10px Barlow,sans-serif;letter-spacing:.08em}
+.la-wrap .hist .fi.so::after{content:"SOLD";background:var(--gold);color:#1a1000}
+.la-wrap .hist .fi.un::after{content:"UNSOLD";background:rgba(255,77,94,.18);color:#ff8a96;border:1px solid rgba(255,77,94,.5)}
+.la-wrap .hist .fi.un{border-color:rgba(255,77,94,.3);background:rgba(255,77,94,.06)}
+/* ---- Mobile/tablet: Start / Pause / Resume row sits right above the arena (CSS-only reorder, same buttons) ---- */
+@media(max-width:999px){
+ .la-wrap .la,.la-wrap .la-bid{display:contents}
+ .la-wrap{grid-template-columns:minmax(0,1fr)}
+ .la-wrap .la-ctl,.la-wrap .la-spot,.la-wrap .la-amtw{grid-area:auto;grid-column:1/-1;min-width:0}
+ .la-wrap .la-ctl{order:-3;padding:8px;border:1px solid rgba(241,198,90,.22);border-radius:12px;background:#0a1230;box-shadow:0 12px 28px -20px #000}
+ .la-wrap>.ar{order:-2}
+ .la-wrap .la-spot,.la-wrap .la-amtw{order:-1}
+ .la-wrap .la-amtw{padding:14px;border:1px solid rgba(241,198,90,.22);border-radius:14px;background:linear-gradient(160deg,#14224f,#0a1230);grid-template-columns:minmax(0,1fr);overflow:hidden}
+ .la-wrap .la-amt{font-size:clamp(40px,8vw,64px);max-width:100%}
+ .la-wrap .la-ctl .btn{flex:1 1 40%;min-height:46px}
+ .la-wrap .la-ctl .btn[onclick*="accel"]{flex:1 1 100%;min-height:40px}
+}
 /* ---- Mobile polish: unwrapped Skip button, room above the fixed bid dock ---- */
 .dk-skip{white-space:nowrap}
 @media(max-width:700px){
