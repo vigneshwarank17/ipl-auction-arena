@@ -1570,7 +1570,7 @@ function hpInfoClose(){const w=$('#hp-info');if(w)w.hidden=true;const f=document
 let hpAsk=false;
 function hpHint(o){const m=$('.hp-mini');if(m)m.classList.toggle('need',!!o)}
 // Play solo CTAs: on phones the visitor is taken to the franchise picker first (no default team); wider screens keep the original quick start
-function hpPlay(){if(!MPS.on&&matchMedia('(max-width:780px)').matches){hpAsk=true;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed','false'));hpHint(false);hpGo('hp-solo');return}hpStart()}
+function hpPlay(){if(!MPS.on&&matchMedia('(max-width:900px)').matches){hpAsk=true;document.querySelectorAll('.hp-pk').forEach(b=>b.setAttribute('aria-pressed','false'));hpHint(false);hpGo('hp-solo');return}hpStart()}
 function hpStart(){if(MPS.on){hpGo('setup');return}if(hpAsk){hpHint(true);const m=$('.hp-mini');if(m)m.scrollIntoView({block:'center'});return}start()}
 // Play-with-friends buttons take the visitor to the existing multiplayer card (or the lobby when already in a room)
 function hpMulti(){hpGo('hp-mp');setTimeout(()=>{const t=$('#mp_n');if(t)try{t.focus({preventScroll:true})}catch(e){}},600)}
