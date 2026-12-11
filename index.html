@@ -1282,6 +1282,119 @@ body:has(#ov2.on) .la-wrap .dock{opacity:0;pointer-events:none;transition:opacit
  .dk-skip{font-size:clamp(16px,5vw,22px)}
 }
 </style>
+<style id="rxcss">
+/* ===== Phase 5: Auction Results & Final Squad Experience (scoped to .rx) ===== */
+.rx{max-width:1180px;margin:0 auto;min-width:0}
+.rx *{min-width:0}
+.rx img{flex:none}
+.rx h2,.rx h3,.rx h4{margin:0}
+.rx-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#070d1f;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
+.rx-tabs button{min-height:44px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--mut);font:700 15px Barlow,system-ui,sans-serif;cursor:pointer}
+.rx-tabs button:hover{color:var(--ink)}
+.rx-tabs button[aria-current=page]{background:linear-gradient(180deg,#f8cf63,var(--gold) 55%,#d99a14);color:#1a1000}
+.rx button:focus-visible,.rx [role=button]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rx-hero{position:relative;border:1px solid rgba(245,184,46,.38);border-radius:16px;padding:26px 20px 22px;margin-bottom:16px;overflow:hidden;background:radial-gradient(700px 240px at 50% -20%,rgba(245,184,46,.16),transparent 70%),linear-gradient(180deg,#14224a,var(--bg2))}
+.rx-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#f8cf63,var(--gold),#d99a14,transparent)}
+.rx-hero h1{font-size:clamp(38px,9vw,72px);line-height:.95;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(180deg,#fff2c2 0,#f8cf63 38%,#d99a14 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold)}
+.rx-hero.live h1{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);font-size:clamp(32px,7vw,56px)}
+.rx-hero p{margin:10px 0 0;color:#c9d4f2;font-size:16px;max-width:62ch}
+.rx-pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 12px;border-radius:99px;border:1px solid rgba(245,184,46,.45);background:rgba(245,184,46,.1);color:var(--gold);font:700 14px Barlow}
+.rx-pill i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.rx-hero.live .rx-pill i{background:var(--ok)}
+.rx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:20px}
+.rx-stat{background:rgba(7,13,31,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rx-stat b{display:block;font:800 clamp(26px,6vw,36px)/1 'Barlow Condensed';color:var(--ink);overflow-wrap:anywhere}
+.rx-stat b.gold{color:var(--gold)}
+.rx-stat span{display:block;margin-top:4px;color:var(--mut);font-size:14px}
+.rx-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rx-acts .btn{min-height:44px;flex:1 1 190px}
+.rx .btn.g{background:linear-gradient(180deg,#f8cf63,var(--gold) 55%,#d99a14);color:#1a1000;border-color:rgba(255,255,255,.35)}
+.rx .btn.g:hover:not(:disabled){filter:brightness(1.06)}
+.rx-sec{margin:22px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rx-sec h3{font-size:24px}
+.rx-sec span{color:var(--mut);font-size:14px}
+.rx-two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.rx-pan{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rx-top{list-style:none;margin:0;padding:0}
+.rx-top li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rx-top li:last-child{border:0}
+.rx-top .rx-n{font:800 22px 'Barlow Condensed';color:var(--gold);text-align:center}
+.rx-top b{display:block;overflow-wrap:anywhere}
+.rx-top small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+.rx-top .rx-pr{font:800 20px 'Barlow Condensed';color:var(--gold);white-space:nowrap}
+.rx-hl{display:grid;gap:10px}
+.rx-hl>div{border:1px solid var(--line);border-left:4px solid var(--c,var(--gold));border-radius:10px;padding:10px 12px;background:var(--bg2)}
+.rx-hl small{display:block;color:var(--mut);font-size:13px}
+.rx-hl b{overflow-wrap:anywhere}
+.rx-hl .gold{font:800 18px 'Barlow Condensed'}
+.rx-fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.rx-fc{--c:var(--gold);position:relative;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 55%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 20%,var(--bg2)),var(--bg2) 62%);cursor:pointer;transition:transform .18s,box-shadow .18s}
+.rx-fc:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.rx-fh{display:flex;align-items:center;gap:12px}
+.rx-fh h3{font-size:22px;line-height:1.05}
+.rx-fh small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.rx-you{margin-left:auto;flex:none;padding:2px 9px;border-radius:99px;background:var(--gold);color:#1a1000;font:800 12px Barlow}
+.rx-fs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rx-fs div{background:rgba(7,13,31,.5);border-radius:9px;padding:8px}
+.rx-fs b{display:block;font:800 20px/1.1 'Barlow Condensed';overflow-wrap:anywhere}
+.rx-fs span{font-size:13px;color:var(--mut)}
+.rx-bar{height:10px;border-radius:99px;background:#0a1530;overflow:hidden;border:1px solid var(--line)}
+.rx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c,var(--gold)),color-mix(in srgb,var(--c,var(--gold)) 55%,#fff))}
+.rx-bl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:5px}
+.rx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rx-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;background:rgba(7,13,31,.55);border:1px solid var(--line);font-size:13px;font-weight:600}
+.rx-chip i{width:8px;height:8px;border-radius:50%;background:var(--d)}
+.rx-chip b{font-weight:800}
+.rx-ff{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.rx-ff em{font-style:normal;color:var(--gold);font-weight:700}
+.rx-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px}
+.rx-sw{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.rx-sw button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 8px;border-radius:99px;background:var(--bg2);color:var(--mut);border:1px solid var(--line);font:700 14px Barlow;cursor:pointer}
+.rx-sw button[aria-current=true]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--bg2))}
+.rx-banner{--c:var(--gold);display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 60%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--c) 30%,var(--bg2)),var(--bg2) 70%);margin-bottom:12px}
+.rx-banner h2{font-size:clamp(28px,6vw,44px);line-height:1}
+.rx-banner p{margin:4px 0 0;color:#c9d4f2;font-size:14px}
+.rx-fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.rx-fin .rx-stat b{font-size:clamp(22px,5vw,28px)}
+.rx-fin .rx-stat.w2{grid-column:1/-1}
+.rx-role{margin-top:18px}
+.rx-role h3{display:flex;align-items:center;gap:10px;font-size:22px;margin-bottom:8px}
+.rx-role h3 i{width:10px;height:22px;border-radius:3px;background:var(--d)}
+.rx-role h3 em{font:700 14px Barlow;font-style:normal;color:var(--mut)}
+.rx-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.rx-pc{--c:var(--gold);display:grid;grid-template-columns:46px 1fr auto;gap:4px 12px;align-items:start;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--c)}
+.rx-av{grid-row:span 2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 17px 'Barlow Condensed';color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 70%,#000),color-mix(in srgb,var(--c) 30%,var(--bg3)));border:2px solid color-mix(in srgb,var(--c) 70%,#fff)}
+.rx-pc b{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.rx-pc .rx-pr{font:800 19px 'Barlow Condensed';color:var(--gold);white-space:nowrap;text-align:right}
+.rx-pc .rx-mt{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.rx-pc .rx-ft{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.rx-pc .rx-ft .rx-chip{font-size:12px;padding:2px 8px}
+.rx-mx{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rx-mx button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);font:700 14px Barlow;cursor:pointer}
+.rx-mx button[aria-pressed=true]{background:linear-gradient(180deg,#f8cf63,var(--gold) 55%,#d99a14);color:#1a1000;border-color:var(--gold)}
+.rx-cr{--c:var(--gold);display:grid;grid-template-columns:74px 1fr auto;gap:10px;align-items:center;width:100%;padding:6px 4px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;border-radius:8px;font:inherit}
+.rx-cr:hover{background:rgba(255,255,255,.04)}
+.rx-cr .rx-k{display:flex;align-items:center;gap:6px;font-weight:800}
+.rx-cr .rx-v{font:800 17px 'Barlow Condensed';min-width:3.4em;text-align:right;white-space:nowrap}
+.rx-cr .rx-bar{height:14px}
+.rx-cr .rx-bar i{background:var(--c)}
+.rx-stk{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#0a1530;border:1px solid var(--line)}
+.rx-stk i{display:block;height:100%;background:var(--d);color:#08101f;font:800 12px/20px Barlow;text-align:center;overflow:hidden}
+.rx-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:13px;color:var(--mut)}
+.rx-lg span{display:inline-flex;align-items:center;gap:6px}
+.rx-lg i{width:10px;height:10px;border-radius:2px;background:var(--d)}
+.rx-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.rx-tw table{min-width:640px}
+.rx-tw th,.rx-tw td{padding:9px 10px;text-align:right;position:static}
+.rx-tw th:first-child,.rx-tw td:first-child{text-align:left;position:sticky;left:0;background:var(--bg2)}
+.rx-tw tr{cursor:pointer}.rx-tw tbody tr:hover td{background:var(--bg3)}
+.rx-empty{text-align:center;padding:36px 16px}
+.rx details.rx-pan>summary{cursor:pointer;font:800 20px 'Barlow Condensed';min-height:32px}
+@media(max-width:820px){.rx-two{grid-template-columns:1fr}}
+@media(max-width:420px){.rx-hero{padding:20px 14px 16px}.rx-pill{font-size:13px}.rx-fs b{font-size:18px}.rx-banner{padding:12px}.rx-cr{grid-template-columns:70px 1fr auto;gap:6px}}
+@media(max-width:380px){.rx-tabs{gap:2px;padding:3px}.rx-tabs button{font-size:13px;padding:0 2px}}
+@media(prefers-reduced-motion:reduce){.rx-fc{transition:none}.rx-fc:hover{transform:none}}
+</style>
 </head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
 <script>
@@ -1825,15 +1938,74 @@ function Teams(){const k=ft.t||(S?S.cfg.team:'CSK'),cf=S?S.cfg:{max:25,os:8},t=S
  <section class="tsec" style="--sc:var(--gold)"><div class="tsh"><h3>RETAINED PLAYERS</h3><span class="tcount">${ret.length}</span></div><div class="tcats ph">${groups(ret).map(g=>block(g[0],g[1],rp2,false,g[0][0]==='NONE')).join('')}</div></section>
  <section class="tsec" style="--sc:${tcol(k)}"><div class="tsh"><h3>BOUGHT IN AUCTION</h3><span class="tcount">${buy.length}</span></div>${buy.length?`<div class="tcats ph">${groups(buy).map(g=>block(g[0],g[1],bp,true,true)).join('')}</div>`:'<div class="tempty">No players bought yet. Players this franchise wins at auction will appear here.</div>'}</section></div>`}
 function csv(){const h='Serial,Set,Name,Country,Role,Class,Reserve_L,Result,Team,Price_L';return h+'\n'+D.map(p=>{const r=S.res[p.sr]||{};return[p.sr,p.code,'"'+p.name+'"',p.country,p.role,p.cls,p.res,r.st||'pending',r.team||'',r.price||''].join(',')}).join('\n')}
-function Results(){const st=stats(),L=st.sold.map(x=>({p:P(+x[0]),...x[1]})).sort((a,b)=>b.price-a.price);
- const ind=L.find(x=>!fo(x.p)),ov=L.find(x=>fo(x.p)),sp=k=>S?S.tm[k].start-S.tm[k].purse:0,top=Object.keys(TM).sort((a,b)=>sp(b)-sp(a))[0];
- const line=(l,x)=>`<div class="card"><div class="mut">${l}</div>${x?`<b>${x.p.name}</b> <span class="gold">${fm(x.price)}</span> (${x.team})`:'—'}</div>`;
- $('#v').innerHTML=`<h2>Auction results</h2><div class="grid g4" style="margin:10px 0">${line('Most expensive',L[0])}${line('Top Indian',ind)}${line('Top overseas',ov)}<div class="card"><div class="mut">Biggest spender</div>${sp(top)>0?`<b>${top}</b> <span class="gold">${fm(sp(top))}</span>`:'—'}</div>
- <div class="card"><div class="big">${st.sold.length}</div>sold</div><div class="card"><div class="big">${st.un.length}</div>unsold</div><div class="card"><div class="big">${st.rem}</div>pending</div><div class="card"><div class="big">${fm(st.spend)}</div>total spend</div></div>
- <button class="btn" onclick="round2()" ${S&&st.un.length&&S.phase==='done'?'':'disabled title="Available after all sets are completed"'}>Second round for unsold</button> <button class="btn s" onclick="exp()" ${S?'':'disabled'}>Export CSV</button>
- <h3 style="margin:14px 0 6px">Franchise totals</h3><div class="card sc"><table><tr><th>Team</th><th>Players</th><th>Spent</th><th>Purse left</th></tr>${Object.keys(TM).map(k=>`<tr><td style="color:${tcol(k)}"><b>${k}</b></td><td>${S?S.tm[k].sq.length:0} bought (${tot(k)} in squad)</td><td>${fm(sp(k))}</td><td>${fm(pv(k))}</td></tr>`).join('')}</table></div>
- ${!L.length&&!st.un.length?'<div class="card" style="text-align:center;padding:26px"><h3>No Auction Results Yet</h3><p class="mut">Sold and unsold players will appear here as soon as the first lot is completed.</p></div>':`<h3 style="margin:14px 0 6px">Sold players</h3><div class="card sc"><table>${L.map(x=>`<tr><td>${x.p.name}</td><td>${x.p.role}</td><td style="color:${tcol(x.team)}">${x.team}</td><td class="gold">${fm(x.price)}</td></tr>`).join('')||'<tr><td>No players sold yet.</td></tr>'}</table></div>
- <h3 style="margin:14px 0 6px">Unsold players</h3><div class="card">${st.un.map(x=>P(+x[0]).name).join(', ')||'None'}</div>`}`}
+// ===== Phase 5: Auction Results & Final Squad Experience =====
+// Presentation only. Reads the existing state (S.res, S.tm, S.cfg), RET, D, squadOf(), stats(), fm(), tlogo(). Nothing is stored or recalculated elsewhere.
+const RXR=[['BATTER','Batters','BAT','#6aa5ff'],['WICKETKEEPER','Wicketkeepers','WK','#f2b73a'],['ALL-ROUNDER','All-rounders','AR','#2ed47a'],['BOWLER','Bowlers','BOWL','#ff7f8d']],RXN='#8fa0c8';
+const RXM=[['n','Squad size',t=>t.n,v=>String(v)],['spent','Total spending',t=>t.spent,fm],['purse','Remaining purse',t=>t.purse,fm],['BATTER','Batters',t=>t.rc.BATTER,v=>String(v)],['BOWLER','Bowlers',t=>t.rc.BOWLER,v=>String(v)],['ALL-ROUNDER','All-rounders',t=>t.rc['ALL-ROUNDER'],v=>String(v)],['WICKETKEEPER','Wicketkeepers',t=>t.rc.WICKETKEEPER,v=>String(v)]];
+function rxTeam(k){const t=S.tm[k],sq=squadOf(k),buys=t.sq.map(id=>({id,p:P(id),price:S.res[id]?S.res[id].price:0})).sort((a,b)=>b.price-a.price),spent=t.start-t.purse,rc={};
+ RXR.forEach(r=>rc[r[0]]=sq.filter(z=>z.role===r[0]).length);rc.NONE=sq.filter(z=>!RXR.some(r=>r[0]===z.role)).length;
+ return{k,sq,buys,start:t.start,purse:t.purse,spent,pct:t.start>0?spent/t.start*100:0,top:buys[0]||null,avg:buys.length?Math.round(spent/buys.length):0,rc,n:sq.length,nb:buys.length}}
+const rxAll=()=>Object.keys(TM).map(rxTeam);
+const rxMe=()=>S&&S.cfg&&S.tm[S.cfg.team]?S.cfg.team:null;
+function rxGo(v,k){ft.rv=v;if(k)ft.rk=k;Results();window.scrollTo(0,0)}
+const rxKey=(e,v,k)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rxGo(v,k)}};
+const rxIni=n=>n.replace(/\s*\(T\)\s*$/,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const rxChips=rc=>RXR.map(r=>`<span class="rx-chip" style="--d:${r[3]}" title="${r[1]}"><i></i>${r[2]} <b>${rc[r[0]]}</b></span>`).join('')+(rc.NONE?`<span class="rx-chip" style="--d:${RXN}" title="Role not set"><i></i>Other <b>${rc.NONE}</b></span>`:'');
+function rxTabs(v){const T=[['sum','Summary'],['all','Franchises'],['squad','Squad'],['cmp','Compare']];
+ return`<div class="rx-tabs" role="navigation" aria-label="Results sections">${T.map(t=>`<button type="button" onclick="rxGo('${t[0]}')"${v===t[0]?' aria-current="page"':''}>${t[1]}</button>`).join('')}</div>`}
+function Results(){
+ if(!S||!Object.keys(S.res).length){$('#v').innerHTML=`<div class="rx"><h2>Auction results</h2><div class="card rx-empty" style="margin-top:12px"><h3>No Auction Results Yet</h3><p class="mut">Sold and unsold players will appear here as soon as the first lot is completed.</p><button class="btn" onclick="go('home')">Back to home</button></div></div>`;return}
+ const v=ft.rv||'sum';$('#v').innerHTML=`<div class="rx">${rxTabs(v)}${({sum:rxSummary,all:rxFranchises,squad:rxSquad,cmp:rxCompare}[v]||rxSummary)()}</div>`}
+function rxSummary(){
+ const st=stats(),done=S.phase==='done',T=rxAll(),nT=T.length,L=st.sold.map(x=>({p:P(+x[0]),...x[1]})).sort((a,b)=>b.price-a.price),
+  ind=L.find(x=>!fo(x.p)),ov=L.find(x=>fo(x.p)),spender=T.slice().sort((a,b)=>b.spent-a.spent)[0],me=rxMe(),mt=me&&T.find(t=>t.k===me),
+  avg=L.length?Math.round(st.spend/L.length):0,lg=(k,z)=>`<span style="display:inline-flex;vertical-align:middle">${tlogo(k,z)}</span>`;
+ const hero=`<section class="rx-hero${done?'':' live'}"><div class="rx-pill"><i></i>${done?'All sets completed':(st.rem?'In progress · '+st.rem+' players still to be auctioned':'Auction in progress')}</div>
+  <h1>${done?'Auction completed':'Auction results so far'}</h1>
+  <p>${L.length} players sold for ${fm(st.spend)} across ${nT} franchises${st.un.length?', with '+st.un.length+' unsold':''}.${mt?' Your franchise, '+TM[me][0]+', bought '+mt.nb+' and has '+fm(mt.purse)+' left.':''}</p>
+  <div class="rx-stats"><div class="rx-stat"><b>${L.length}</b><span>Players sold</span></div><div class="rx-stat"><b>${st.un.length}</b><span>Players unsold</span></div><div class="rx-stat"><b class="gold">${fm(st.spend)}</b><span>Total spending</span></div><div class="rx-stat"><b>${L.length?fm(avg):'—'}</b><span>Average sold price</span></div>${st.rem?`<div class="rx-stat"><b>${st.rem}</b><span>Still pending</span></div>`:''}</div>
+  <div class="rx-acts"><button class="btn g" onclick="rxGo('all')">View all franchises</button><button class="btn s" onclick="rxGo('cmp')">Compare franchises</button></div></section>`;
+ const top=L.slice(0,5).map((x,i)=>`<li><span class="rx-n">${i+1}</span><div><b>${x.p.name}</b><small>${lg(x.team,18)} ${TM[x.team][0]} · ${x.p.role}</small></div><span class="rx-pr">${fm(x.price)}</span></li>`).join('');
+ const hl=(l,x)=>x?`<div style="--c:${tcol(x.team)}"><small>${l}</small><b>${x.p.name}</b> <span class="gold">${fm(x.price)}</span><small>${TM[x.team][0]}</small></div>`:`<div><small>${l}</small><b>—</b></div>`;
+ const hls=`${hl('Top Indian buy',ind)}${hl('Top overseas buy',ov)}${spender&&spender.spent>0?`<div style="--c:${tcol(spender.k)}"><small>Biggest spender</small><b>${TM[spender.k][0]}</b> <span class="gold">${fm(spender.spent)}</span><small>${spender.nb} players bought</small></div>`:'<div><small>Biggest spender</small><b>—</b></div>'}`;
+ return`${hero}<div class="rx-two"><section class="rx-pan"><h3>Most expensive buys</h3>${top?`<ol class="rx-top">${top}</ol>`:'<p class="mut">No players sold yet.</p>'}</section><section><div class="rx-hl">${hls}</div></section></div>
+  <div class="rx-sec"><h3>Franchises at a glance</h3><span>Tap a franchise for its full squad</span></div>${rxCards(T)}
+  <div class="rx-sec"><h3>Auction records</h3></div><div class="rx-acts" style="margin:0 0 10px"><button class="btn" onclick="round2()" ${st.un.length&&done?'':'disabled title="Available after all sets are completed"'}>Second round for unsold</button><button class="btn s" onclick="exp()">Export CSV</button></div>
+  <details class="rx-pan" style="margin-bottom:10px"><summary>Sold players (${L.length})</summary><div class="sc" style="margin-top:8px"><table>${L.map(x=>`<tr><td>${x.p.name}</td><td>${x.p.role}</td><td style="color:${tcol(x.team)}">${x.team}</td><td class="gold">${fm(x.price)}</td></tr>`).join('')||'<tr><td>No players sold yet.</td></tr>'}</table></div></details>
+  <details class="rx-pan"><summary>Unsold players (${st.un.length})</summary><p class="mut" style="margin:8px 0 0">${st.un.map(x=>P(+x[0]).name).join(', ')||'None'}</p></details>`}
+function rxCards(T){const me=rxMe(),mx=S.cfg.max;
+ return`<div class="rx-fg">${T.map(t=>`<article class="rx-fc" role="button" tabindex="0" style="--c:${tcol(t.k)}" aria-label="Open ${TM[t.k][0]} squad" onclick="rxGo('squad','${t.k}')" onkeydown="rxKey(event,'squad','${t.k}')">
+  <div class="rx-fh">${tlogo(t.k,48)}<div><h3>${TM[t.k][0]}</h3><small>${t.n}${mx?'/'+mx:''} in squad · ${t.nb} bought</small></div>${t.k===me?'<span class="rx-you">Your team</span>':''}</div>
+  <div class="rx-fs"><div><b>${t.nb}</b><span>Bought</span></div><div><b>${fm(t.spent)}</b><span>Spent</span></div><div><b>${fm(t.purse)}</b><span>Purse left</span></div></div>
+  <div><div class="rx-bl"><span>Purse used</span><span>${t.pct.toFixed(1)}%</span></div><div class="rx-bar"><i style="width:${Math.min(100,t.pct)}%"></i></div></div>
+  <div class="rx-chips">${rxChips(t.rc)}</div><div class="rx-ff"><span>Final squad: ${t.n} players</span><em>View squad</em></div></article>`).join('')}</div>`}
+function rxFranchises(){return`<div class="rx-sec" style="margin-top:0"><h3>All franchises</h3><span>Role counts cover each full squad, retained players included</span></div>${rxCards(rxAll())}`}
+function rxPlayer(z,k){const b=z.src==='Auction',price=b?S.res[z.id].price:RET[k][+z.id.split(':')[1]].s,r=RXR.find(x=>x[0]===z.role),sp=(z.sp&&z.sp[0])||'';
+ const nat=b?z.nat:(z.os?'Overseas':'India');
+ return`<div class="rx-pc" style="--c:${tcol(k)}"><span class="rx-av" aria-hidden="true">${rxIni(z.name)}</span><div><b>${z.name}</b></div><span class="rx-pr">${fm(price)}</span>
+  <span class="rx-mt">${r?r[1].replace(/s$/,''):'Role not set'}${sp?' · '+sp.toLowerCase():''}</span><span></span>
+  <div class="rx-ft"><span>${FL[nat]||''} ${nat}${z.os&&b?' ✈️':z.os?' ✈️':''}</span><span class="rx-chip" style="--d:${tcol(k)}"><i></i>${b?'Bought by '+k:'Retained by '+k}</span></div></div>`}
+function rxSquad(){const T=rxAll(),k=ft.rk&&S.tm[ft.rk]?ft.rk:(rxMe()||T[0].k),t=T.find(x=>x.k===k),me=rxMe(),c=tcol(k);
+ const sw=`<div class="rx-sw" role="tablist" aria-label="Choose franchise">${T.map(x=>`<button type="button" style="--c:${tcol(x.k)}"${x.k===k?' aria-current="true"':''} onclick="rxGo('squad','${x.k}')">${tlogo(x.k,24)}${x.k}</button>`).join('')}</div>`;
+ const fin=`<div class="rx-fin"><div class="rx-stat"><b>${fm(t.start)}</b><span>Initial purse</span></div><div class="rx-stat"><b class="gold">${fm(t.spent)}</b><span>Spent at auction</span></div><div class="rx-stat"><b>${fm(t.purse)}</b><span>Remaining purse</span></div>
+  <div class="rx-stat" style="--c:${c}"><b>${t.pct.toFixed(1)}%</b><span>Purse used</span><div class="rx-bar" style="margin-top:8px"><i style="width:${Math.min(100,t.pct)}%"></i></div></div>
+  <div class="rx-stat"><b>${t.top?fm(t.top.price):'—'}</b><span>${t.top?'Most expensive: '+t.top.p.name:'Most expensive purchase'}</span></div><div class="rx-stat"><b>${t.nb?fm(t.avg):'—'}</b><span>Average purchase price${t.nb?' (over '+t.nb+')':''}</span></div></div>`;
+ const grp=[...RXR.map(r=>[r[1],r[3],t.sq.filter(z=>z.role===r[0])]),['Role not set',RXN,t.sq.filter(z=>!RXR.some(r=>r[0]===z.role))]];
+ const price=z=>z.src==='Auction'?S.res[z.id].price:RET[k][+z.id.split(':')[1]].s;
+ const body=grp.filter(g=>g[2].length).map(g=>`<section class="rx-role"><h3 style="--d:${g[1]}"><i></i>${g[0]} <em>${g[2].length}</em></h3><div class="rx-pg">${g[2].slice().sort((a,b)=>price(b)-price(a)).map(z=>rxPlayer(z,k)).join('')}</div></section>`).join('');
+ return`<button type="button" class="btn s rx-back" onclick="rxGo('sum')">‹ Results summary</button>${sw}
+  <div class="rx-banner" style="--c:${c}">${tlogo(k,64)}<div><h2>${TM[k][0]}</h2><p>${t.n}${S.cfg.max?'/'+S.cfg.max:''} players · ${t.nb} bought at auction · ${t.sq.length-t.nb} retained${k===me?' · Your team':''}</p></div></div>
+  <div class="rx-chips" style="margin-bottom:12px">${rxChips(t.rc)}</div>${fin}${body}
+  ${t.nb?'':'<p class="mut" style="margin-top:14px">This franchise has not bought anyone at auction. Only retained players are shown.</p>'}`}
+function rxCompare(){const T=rxAll(),m=RXM.find(x=>x[0]===ft.rm)||RXM[0],val=m[2],fmt=m[3],mx=Math.max(1,...T.map(val)),rows=T.slice().sort((a,b)=>val(b)-val(a)),sm=Math.max(1,...T.map(t=>t.n));
+ const bars=rows.map(t=>`<button type="button" class="rx-cr" style="--c:${tcol(t.k)}" onclick="rxGo('squad','${t.k}')" aria-label="${TM[t.k][0]}: ${fmt(val(t))}. Open squad"><span class="rx-k">${tlogo(t.k,22)}${t.k}</span><span class="rx-bar"><i style="width:${val(t)/mx*100}%"></i></span><span class="rx-v">${fmt(val(t))}</span></button>`).join('');
+ const stk=T.map(t=>`<button type="button" class="rx-cr" style="--c:${tcol(t.k)}" onclick="rxGo('squad','${t.k}')" aria-label="${TM[t.k][0]} squad mix. Open squad"><span class="rx-k">${tlogo(t.k,22)}${t.k}</span><span class="rx-stk" style="width:${t.n/sm*100}%">${RXR.map(r=>t.rc[r[0]]?`<i style="--d:${r[3]};width:${t.rc[r[0]]/t.n*100}%" title="${r[1]}: ${t.rc[r[0]]}">${t.rc[r[0]]>=3?t.rc[r[0]]:''}</i>`:'').join('')}${t.rc.NONE?`<i style="--d:${RXN};width:${t.rc.NONE/t.n*100}%"></i>`:''}</span><span class="rx-v">${t.n}</span></button>`).join('');
+ return`<button type="button" class="btn s rx-back" onclick="rxGo('sum')">‹ Results summary</button><div class="rx-sec" style="margin-top:0"><h3>Franchise comparison</h3><span>Tap a bar to open that squad</span></div>
+  <div class="rx-mx" role="group" aria-label="Compare by">${RXM.map(x=>`<button type="button" aria-pressed="${x[0]===m[0]}" onclick="ft.rm='${x[0]}';Results()">${x[1]}</button>`).join('')}</div>
+  <section class="rx-pan"><h3 style="margin-bottom:8px">${m[1]}</h3>${bars}</section>
+  <div class="rx-sec"><h3>Squad mix</h3><span>Retained and auction players together</span></div>
+  <section class="rx-pan"><div class="rx-lg">${RXR.map(r=>`<span style="--d:${r[3]}"><i></i>${r[1]}</span>`).join('')}</div>${stk}</section>
+  <div class="rx-sec"><h3>All numbers</h3></div><div class="rx-tw"><table><thead><tr><th>Team</th><th>Squad</th><th>Spent</th><th>Purse left</th><th>BAT</th><th>BOWL</th><th>AR</th><th>WK</th></tr></thead><tbody>${T.map(t=>`<tr onclick="rxGo('squad','${t.k}')"><td style="color:${tcol(t.k)}"><b>${t.k}</b></td><td>${t.n}</td><td>${fm(t.spent)}</td><td>${fm(t.purse)}</td><td>${t.rc.BATTER}</td><td>${t.rc.BOWLER}</td><td>${t.rc['ALL-ROUNDER']}</td><td>${t.rc.WICKETKEEPER}</td></tr>`).join('')}</tbody></table></div>`}
 function exp(){$('#md').innerHTML='<div class="card"><h3>CSV export</h3><textarea id="cv" rows="14"></textarea><p>Select all, copy, and paste into a spreadsheet. <button class="btn" onclick="$(\'#md\').classList.remove(\'on\')">Close</button></p></div>';$('#cv').value=csv();$('#md').classList.add('on');$('#cv').select()}
 function Stats(){const mx=Math.max(...Object.keys(TM).map(k=>S?S.tm[k].start:CAP[k]));
  const roles=['BATTER','ALL-ROUNDER','WICKETKEEPER','BOWLER'],st=stats(),sold=st.sold;
