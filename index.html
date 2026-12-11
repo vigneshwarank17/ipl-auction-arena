@@ -1243,6 +1243,37 @@ button.xp.empty{cursor:pointer;font:inherit;color:inherit}button.xp.empty:hover{
  .la-wrap .la-ctl .btn{flex:1 1 40%;min-height:46px}
  .la-wrap .la-ctl .btn[onclick*="accel"]{flex:1 1 100%;min-height:40px}
 }
+/* ---- Homepage hero: sample cards stay visible on tablet/phone (compact swipe row), caption no longer collides with the last card ---- */
+.hp-stage .hp-lc{margin-top:-14px}
+@media(max-width:900px){
+ .hp-stage{display:flex;gap:10px;min-height:0;margin:4px -2px 0;padding:4px 2px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .hp-stage::-webkit-scrollbar{display:none}
+ .hp-stage .hp-lc{position:static;margin:0;transform:none!important;animation:none;flex:0 0 min(76%,250px);width:auto;padding:12px 14px;scroll-snap-align:start}
+ .hp-stage .hp-lc-h strong{font-size:21px}.hp-stage .hp-lc-f{margin-top:8px;padding-top:8px}.hp-stage .hp-lc-f b{font-size:24px}
+ .hp-stage .hp-cap{display:none}
+}
+@media(min-width:601px) and (max-width:900px){.hp-stage .hp-lc{flex:1 1 0;min-width:0}}
+/* ---- SOLD / UNSOLD popups: premium finish (visual only; markup and copy come from ovResult) ---- */
+#ov2{backdrop-filter:blur(5px) saturate(.9)}
+#ov2 .rv-card::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.075) 47%,transparent 60%)}
+#ov2 .rv-logo{box-shadow:0 0 0 5px var(--t1),0 0 0 9px rgba(255,255,255,.14),0 0 40px color-mix(in srgb,var(--t1) 70%,transparent),0 14px 30px -10px #000}
+#ov2:not(.un) .rv-stamp{color:transparent;background:linear-gradient(180deg,#fff6c4 0,#ffd35c 42%,#c8901c 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 16px rgba(255,200,80,.4))}
+#ov2 .rv-name{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+#ov2 .rv-to small{display:flex;align-items:center;gap:10px}
+#ov2 .rv-to small::before,#ov2 .rv-to small::after{content:"";width:clamp(18px,6vw,34px);height:1px;background:currentColor;opacity:.45}
+#ov2 .rv-team{background-image:linear-gradient(180deg,rgba(255,255,255,.22),transparent 55%);box-shadow:inset 0 -5px 0 var(--t2),0 10px 24px -10px rgba(0,0,0,.7)}
+#ov2 .rv-price{color:transparent;background:linear-gradient(180deg,#fff6c4 0,#ffd35c 45%,#d99a1e 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 0 22px rgba(255,200,80,.45))}
+#ov2 .rv-wbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 125%,rgba(0,0,0,.3),transparent 62%)}
+#ov2 .rv-wel{text-shadow:0 2px 0 rgba(255,255,255,.22)}
+#ov2 .rv-sub{background:rgba(255,255,255,.12);box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+/* UNSOLD: deep red identity */
+#ov2.un{background:radial-gradient(circle at 50% 42%,rgba(200,30,50,.24),transparent 62%),rgba(8,3,6,.93)}
+#ov2.un .rv-card{background:radial-gradient(ellipse at 50% 0,rgba(255,77,94,.2),transparent 62%),linear-gradient(180deg,#2a0e17,#12060b 68%,#080306);border-color:#c8283a;box-shadow:0 30px 70px -20px #000,0 0 64px -12px rgba(255,60,80,.55),inset 0 0 0 1px rgba(255,255,255,.05)}
+#ov2.un .rv-card::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,transparent,#ff4d5e,transparent)}
+#ov2.un .rv-stamp{color:transparent;background:linear-gradient(180deg,#ffc2c8 0,#ff4d5e 52%,#a3121f 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 4px 18px rgba(255,60,80,.5))}
+#ov2.un .rv-name{font-size:clamp(34px,9vw,58px)}
+body:has(#ov2.on) .la-wrap .dock{opacity:0;pointer-events:none;transition:opacity .2s}
+#ov2.un .rv-sub0{padding:5px 18px;border:1px solid rgba(255,106,120,.5);border-radius:999px;background:rgba(255,77,94,.1)}
 /* ---- Mobile polish: unwrapped Skip button, room above the fixed bid dock ---- */
 .dk-skip{white-space:nowrap}
 @media(max-width:700px){
