@@ -1632,6 +1632,7 @@ const $=s=>document.querySelector(s),P=id=>D[id-1],fo=p=>p.country!=='India';
 const fm=l=>l>=100?'₹'+(l/100).toFixed(l%100?2:0).replace(/(\.\d)0$/,'$1')+' Cr':'₹'+l+' L';
 const nm=p=>p.name,tcol=c=>TM[c][1];
 let S=null,view='home',tick=null,ft={},MPS={on:0,host:0,room:'',myTeam:null,pub:null};
+const guestOnly=()=>!!(MPS.on&&!MPS.host);
 try{S=JSON.parse(localStorage.getItem('ipl27'))}catch(e){}
 let oldCleared=false;if(S&&S.v!==2&&S.v!==3){S=null;oldCleared=true;try{localStorage.removeItem('ipl27')}catch(e){}}
 const save=()=>{if(MPS.on){if(MPS.host&&MPS.pub)MPS.pub();return}try{localStorage.setItem('ipl27',JSON.stringify(S))}catch(e){}};
@@ -1678,11 +1679,11 @@ function cnt(t,f){return t.sq.filter(id=>f(P(id))).length}
 function can(tc,p,np){return!why(tc,p,np)}
 const nextP=()=>S.cur.by?S.cur.price+step(S.cur.price):S.cur.price;
 function note(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,80)}
-const setsList=()=>[...new Set(S.q.map(id=>P(id).code))];
-const setIds=ci=>{const c=setsList()[ci];return S.q.filter(id=>P(id).code===c)};
+const setsList=()=>[...new Set(S.q.map(id=>codeOf(id)))];
+const setIds=ci=>{const c=setsList()[ci];return S.q.filter(id=>codeOf(id)===c)};
 const mkCur=id=>({id,price:P(id).res,by:null,bids:[],t:S.cfg.timer,st:'UPCOMING',dl:0,ai:null,passed:false});
 function startP(){const id=setIds(S.cs).find(x=>!S.res[x]);
- if(id===undefined){S.cur=null;const last=S.cs>=setsList().length-1;S.phase=last?'done':'setdone';S.paused=false;if(!last)S.unl=Math.max(S.unl,S.cs+1);note(last?'All sets completed':'Set '+setsList()[S.cs]+' completed. Next set unlocked.');return}
+ if(id===undefined){if(accTrigger())return;S.cur=null;const last=S.cs>=setsList().length-1;S.phase=last?'done':'setdone';S.paused=false;if(!last)S.unl=Math.max(S.unl,S.cs+1);note(last?'All sets completed':'Set '+setsList()[S.cs]+' completed. Next set unlocked.');return}
  S.cur=mkCur(id);S.i=S.q.indexOf(id);S.phase='bid';S.paused=false;note('Up next: '+nm(P(id))+' ('+P(id).code+') at '+fm(P(id).res))}
 const rp=()=>{if(view==='auction'||view==='xi')paint();else if(view==='results'&&rxSig()!==ft.rsig)Results()};
 function rem(c){return c.st==='PAUSED'?c.rem:c.dl-Date.now()}
@@ -1751,7 +1752,7 @@ function ovResult(p,sold,team,price){
  return cb=>()=>{const w=Math.max(0,min-(Date.now()-rvT0)),run=()=>{if(tok===rvTok)ovHide();cb()};w>0?setTimeout(run,w):run()}}
 function finish(sold){const c=S&&S.cur;if(!c||S.phase!=='bid')return false;
  if(c.st==='SOLD'||c.st==='UNSOLD'||S.res[c.id]){warn('This player has already been resolved.');return false}
- const p=P(c.id);if(p.code!==setsList()[S.cs]){warn('This player belongs to a set that is not active.');return false}
+ const p=P(c.id);if(codeOf(p.sr)!==setsList()[S.cs]){warn('This player belongs to a set that is not active.');return false}
  if(sold){const t=S.tm[c.by];if(t.sq.includes(c.id)||t.purse<c.price||tot(c.by)>=S.cfg.max||(fo(p)&&osn(c.by)>=S.cfg.os)){warn('Sale blocked: '+c.by+' no longer has the purse, squad slot or overseas slot for this purchase.');return false}
   S.res[c.id]={st:'sold',team:c.by,price:c.price};(S.sales||(S.sales=[])).push([c.id,c.by,c.price]);t.sq.push(c.id);t.purse-=c.price;c.st='SOLD';note('SOLD: '+nm(p)+' to '+c.by+' for '+fm(c.price));beep(660,.4);beep(880,.5)}
  else{if(c.bids.length){warn('This player has active bids. The player cannot be marked unsold.');return false}S.res[c.id]={st:'unsold'};c.st='UNSOLD';note('UNSOLD: '+nm(p));beep(160,.5)}
@@ -1868,8 +1869,10 @@ function paint(){const N={home:'Home',auction:'Live Auction',db:'Players',xi:'Pl
  ({home:Home,auction:Auction,db:DB,teams:Teams,xi:XIView,scout:ScoutView,results:Results,stats:Stats}[view]||Home)();
  if(view!=='db'&&view!=='home')window.scrollTo?0:0}
 const val=validate();
+function accSkipped(id){return!!(S&&S.acc&&S.acc.skip&&!S.res[id]&&S.acc.skip.includes(id))}
 function stats(){const r=S?Object.entries(S.res):[];const sold=r.filter(x=>x[1].st==='sold'),un=r.filter(x=>x[1].st==='unsold');
- return{sold,un,spend:sold.reduce((a,x)=>a+x[1].price,0),rem:D.length-sold.length-un.length}}
+ const nn=D.filter(p=>accSkipped(p.sr)).length;
+ return{sold,un,nn,spend:sold.reduce((a,x)=>a+x[1].price,0),rem:D.length-sold.length-un.length-nn}}
 // ---------- homepage (presentation only) ----------
 // Reuses the existing start(), go(), #setup form, stats() and S. No auction logic lives here.
 const HPI={
@@ -2090,11 +2093,11 @@ function laPanel(c,p,by,np,live){try{const me=S.cfg.team,t=S.tm[me],n=tot(me),mx
  sp=`<div class="ar-pl">${AR_GI}<div><b class="t">${c.st==='SOLD'?'Sold':'Standing bid'}</b><small>${by?TM[by][0]+' at '+fm(c.price)+(by===me?' · you lead':''):'No bids yet · opening '+fm(c.price)}</small></div></div>`,
  sq=`<details class="ar-sq"${window.__arSq?' open':''} ontoggle="window.__arSq=this.open"><summary><span>Squad planner · ${TM[me][0]}</span><span>${n}/${mx}</span></summary><span class="pgb"><i style="width:${Math.min(100,n/mx*100).toFixed(0)}%"></i></span><div class="ls"><div>Overseas ${os}/${S.cfg.os} · Minimum squad ${S.cfg.min} · Purse ${fm(t.purse)}</div>${t.sq.map(id=>`<div>${nm(P(id))} <b>${S.res[id]?fm(S.res[id].price):''}</b></div>`).join('')||'<div>No players bought yet this auction</div>'}</div></details>`;
  return pa+sq}catch(e){return''}}
-function Auction(){if(!S)return Home();const sets=setsList(),N=sets.length;
+function Auction(){if(!S)return Home();if(S.phase==='accnom')return AccView();const sets=setsList(),N=sets.length;
  const strip=()=>`<div style="display:flex;gap:6px;overflow:auto;padding-bottom:6px">${sets.map((x,ci)=>{const st=ci<S.cs||(ci===S.cs&&S.phase==='setdone')||S.phase==='done'?'done':ci===S.cs?'cur':ci<=S.unl?'next':'lock';return`<span class="tag" title="${st==='done'?'Completed':st==='cur'?'Current set':st==='next'?'Unlocked':'Locked'}" style="padding:4px 10px;${st==='cur'?'outline:2px solid var(--gold);color:var(--gold)':st==='done'?'color:var(--ok)':st==='next'?'':'opacity:.4'}">${x} ${st==='done'?'✓':st==='cur'?'●':st==='next'?'▸':'🔒'}</span>`}).join('')}</div>`;
  if(S.phase==='done'){$('#v').innerHTML=`${statBar()}<div class="card"><h2 class="gold">SET ${P(S.q[S.q.length-1]).set} COMPLETED</h2><h2>Auction round complete</h2><p>${stats().sold.length} sold, ${stats().un.length} unsold.</p><button class="btn" onclick="go('results')">See results</button> <button class="btn s" onclick="round2()" ${stats().un.length?'':'disabled'}>Second round for unsold</button></div><h3 style="margin:14px 0 6px">All ${N} sets completed</h3>${strip()}`;return}
  const ids=setIds(S.cs),M=ids.length,dn=ids.filter(x=>S.res[x]).length,sv=ids.filter(x=>S.res[x]&&S.res[x].st==='sold').length;
- const sn=P(ids[0]).set,hdr=(pos,sb)=>`${sb?statBar():''}<h3 style="margin:0 0 6px">SET ${sn}${pos?' – PLAYER '+pos+' OF '+M:''} <span class="mut">(${sets[S.cs]}${S.round>1?' · unsold round '+S.round:''}) · Completed ${dn}/${M} · Set ${S.cs+1} of ${N}</span></h3>`;
+ const sn=sets[S.cs]==='ACC'?'ACCELERATED':P(ids[0]).set,hdr=(pos,sb)=>`${sb?statBar():''}<h3 style="margin:0 0 6px">SET ${sn}${pos?' – PLAYER '+pos+' OF '+M:''} <span class="mut">(${sets[S.cs]}${S.round>1?' · unsold round '+S.round:''}) · Completed ${dn}/${M} · Set ${S.cs+1} of ${N}</span></h3>`;
  if(S.phase==='setdone'){$('#v').innerHTML=`<div class="card">${hdr(0,1)}<h2 class="gold">SET ${sn} COMPLETED</h2><div class="ann">Set completed. Moving to the next set.</div><p>${sv} sold, ${dn-sv} unsold out of ${M}. ${S.cs+1<N?'Set '+(S.cs+2)+' of '+N+' ('+sets[S.cs+1]+') is now unlocked.':''}</p>
  <button class="btn" onclick="nextSet()">Next Set: ${sets[S.cs+1]}</button> <button class="btn s" onclick="undo()">↶ Undo last result</button></div><div style="margin-top:10px">${strip()}</div>
  <div class="card sc" style="margin-top:8px"><table>${ids.map(id=>{const r=S.res[id];return`<tr><td>${nm(P(id))}</td><td>${r.st==='sold'?'SOLD to <b style="color:'+tcol(r.team)+'">'+r.team+'</b> '+fm(r.price):'UNSOLD'}</td></tr>`}).join('')}</table></div>
@@ -2106,13 +2109,13 @@ function Auction(){if(!S)return Home();const sets=setsList(),N=sets.length;
  <div class="la-amtw"><span class="la-lab">${res?'Final price':by?'Current bid':'Opening price'}</span><div class="price la-amt">${fm(c.price)}</div><div class="la-next">${res?'':'Next bid <b>'+fm(np)+'</b>'}</div></div>
  <div class="la-rt"><div class="la-clk"><span class="dsp" id="tmr">${(live||c.st==='PAUSED'?Math.max(0,rem(c))/1000:res?0:c.t).toFixed(1)}s</span></div>${by?`<div class="la-lgi" role="img" aria-label="${res?'Sold to':'Leading bidder'}: ${TM[by][0]}" title="${TM[by][0]}">${tlogo(by,62)}</div>`:'<div class="la-lgi none" aria-hidden="true"></div>'}</div>
  ${annBar(c)}
- <div class="la-ctl">${B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)}${B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')}${B('Next Player ▸','nextPlayer()',res)}${B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}${B(voiceOn?'🔊 Voice ON':'🔇 Voice OFF','toggleVoice()',true)}</div></section></div>
+ <div class="la-ctl">${guestOnly()?'':B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)+B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')+B('Next Player ▸','nextPlayer()',res)+B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}${B(voiceOn?'🔊 Voice ON':'🔇 Voice OFF','toggleVoice()',true)}</div></section></div>
  ${laPanel(c,p,by,np,live)}${myInfo()}${dock(c,p,by,np,live,res)}
  <div class="card log hist" style="margin-top:12px"><b>Auction history</b> <span class="mut" style="font-size:12px">${(S.sales||[]).length} sold · newest first</span><div class="feed" aria-label="Live activity">${(S.log||[]).slice(0,6).map(l=>`<div class="fi ${/unsold/i.test(l)?'un':/sold/i.test(l)?'so':/bid|raise|lead/i.test(l)?'bd':''}">${l}</div>`).join('')}</div>${(S.sales||[]).slice().reverse().map(x=>`<div class="sale" style="--tc:${tcol(x[1])}"><i class="hs">SOLD</i><b>${nm(P(x[0]))}</b> <span class="gold">${fm(x[2])}</span> <b style="color:${tcol(x[1])}">${TM[x[1]][0]}</b></div>`).join('')||'<div class="mut">No players sold yet</div>'}</div></div>`;
  $('#v').innerHTML=c.bg?bgView(c,p,res,hdr(pos),strip()):full}
 function bgView(c,p,res,h,st){const r=S.res[c.id],fcr=l=>l>=100?'₹'+(l/100).toFixed(2).replace(/\.00$/,'')+' Crore':'₹'+l+' Lakh';
  const out=res?(r.st==='sold'?`<h1 class="dsp la-sold" style="font-size:clamp(34px,7vw,64px)">PLAYER SOLD!</h1><p style="font-size:18px">Player: <b>${nm(p)}</b></p><p style="font-size:18px">Winning Franchise: <b style="color:${tcol(r.team)}">${TM[r.team][0]}</b></p><p style="font-size:18px">Final Winning Price: <b class="gold">${fcr(r.price)}</b></p>`:`<h1 class="dsp la-unsold" style="font-size:clamp(34px,7vw,64px)">PLAYER UNSOLD</h1><p style="font-size:18px"><b>${nm(p)}</b> received no bids.</p>`):`<span class="tag">Status: ${c.st==='PAUSED'?'PAUSED':'LIVE'}</span><h1 class="dsp" style="font-size:clamp(34px,7vw,64px);margin:14px 0 4px">AUCTION IN PROGRESS</h1><div class="mut" style="font-size:18px">Other franchises are bidding...</div>`;
- return `<div class="la-wrap">${h}${st}${laArena(c,c.by,nextP(),res)}${res?annBar(c):''}<div class="la" data-st="${res?(r.st==='sold'?'SOLD':'UNSOLD'):c.st}" style="--tc:${res&&r.st==='sold'?tcol(r.team):'var(--gold)'}">${laSpot(p)}<section class="la-bid la-bg">${out}<div class="la-ctl"><button class="btn s ${c.st==='LIVE'||c.st==='PAUSED'?'':'dis'}" onclick="pause()">${c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction'}</button><button class="btn s ${res?'':'dis'}" onclick="nextPlayer()">Next Player ▸</button></div></section></div>${myInfo()}</div>`}
+ return `<div class="la-wrap">${h}${st}${laArena(c,c.by,nextP(),res)}${res?annBar(c):''}<div class="la" data-st="${res?(r.st==='sold'?'SOLD':'UNSOLD'):c.st}" style="--tc:${res&&r.st==='sold'?tcol(r.team):'var(--gold)'}">${laSpot(p)}<section class="la-bid la-bg">${out}<div class="la-ctl">${guestOnly()?'':`<button class="btn s ${c.st==='LIVE'||c.st==='PAUSED'?'':'dis'}" onclick="pause()">${c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction'}</button><button class="btn s ${res?'':'dis'}" onclick="nextPlayer()">Next Player ▸</button>`}</div></section></div>${myInfo()}</div>`}
 function pickPlayer(id){const m=$('#md');if(!S||S.phase!=='bid')return warn('Start an auction first. A player can be put on the block only during a live set.');
  if(S.res[id])return warn('This player has already been auctioned.');if(P(id).code!==setsList()[S.cs])return warn('Only players in the current set ('+setsList()[S.cs]+') can be put on the block. Later sets are locked.');
  if(S.cur.st!=='UPCOMING')return warn('Finish the current player first.');S.cur=mkCur(id);S.i=S.q.indexOf(id);m.classList.remove('on');save();go('auction')}
@@ -2122,8 +2125,8 @@ function DB(){const cs=[...new Set(D.map(p=>p.country))],cd=[...new Set(D.map(p=
  <select id="f_o2" onchange="dbt()"><option value="sr">Sort: list order</option><option value="rd">Reserve high to low</option><option value="ra">Reserve low to high</option><option value="n">Name A–Z</option></select></div><div class="card sc"><table><thead><tr><th>#</th><th>Name</th><th>Set</th><th>Country</th><th>Role</th><th>Status</th><th>Age</th><th>Reserve</th><th>Auction</th></tr></thead><tbody id="dbt"></tbody></table></div>`;dbt()}
 function dbt(){const g=i=>$('#f_'+i).value,q=g('q').toLowerCase();let l=D.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!g('c')||p.country===g('c'))&&(!g('r')||p.role===g('r'))&&(!g('s')||p.code===g('s'))&&(!g('p')||p.res==g('p'))&&(!g('k')||p.cls===g('k'))&&(!g('o')||(g('o')==='Overseas')===fo(p)));
  const so=g('o2');l.sort((a,b)=>so==='rd'?b.res-a.res:so==='ra'?a.res-b.res:so==='n'?a.name.localeCompare(b.name):a.sr-b.sr);$('#cn').textContent='('+l.length+' of 282)';
- $('#dbt').innerHTML=l.map(p=>{const r=S&&S.res[p.sr];return`<tr class="c" onclick="prof(${p.sr})"><td>${p.sr}</td><td><b>${p.name}</b></td><td>${p.code}</td><td>${FL[p.country]||''} ${p.country}</td><td>${p.role}</td><td>${p.cls}</td><td>${p.age}</td><td class="gold">${fm(p.res)}</td><td>${r?(r.st==='sold'?r.team+' '+fm(r.price):'Unsold'):'—'}</td></tr>`}).join('')}
-function prof(id){const p=P(id),r=S&&S.res[id],rows=[['List serial',p.sr],['Set',p.set+' / '+p.code],['Country',p.country],['State association',p.state],['Date of birth',p.dob],['Age (as printed)',p.age],['Specialism',p.role],['Batting',p.bat],['Bowling',p.bowl],['Test caps',p.test],['ODI caps',p.odi],['T20 caps',p.t20],['IPL matches',p.ipl],['IPL 2026 team',p.team],['2026 IPL appearances',p.app],['Status',p.cls],['Reserve price',fm(p.res)+' (₹'+p.res+' lakh)'],['Auction result',r?(r.st==='sold'?'Sold to '+r.team+' for '+fm(r.price):'Unsold'):'Not yet auctioned']];
+ $('#dbt').innerHTML=l.map(p=>{const r=S&&S.res[p.sr];return`<tr class="c" onclick="prof(${p.sr})"><td>${p.sr}</td><td><b>${p.name}</b></td><td>${p.code}</td><td>${FL[p.country]||''} ${p.country}</td><td>${p.role}</td><td>${p.cls}</td><td>${p.age}</td><td class="gold">${fm(p.res)}</td><td>${r?(r.st==='sold'?r.team+' '+fm(r.price):'Unsold'):accSkipped(p.sr)?'Not nominated':'—'}</td></tr>`}).join('')}
+function prof(id){const p=P(id),r=S&&S.res[id],rows=[['List serial',p.sr],['Set',p.set+' / '+p.code],['Country',p.country],['State association',p.state],['Date of birth',p.dob],['Age (as printed)',p.age],['Specialism',p.role],['Batting',p.bat],['Bowling',p.bowl],['Test caps',p.test],['ODI caps',p.odi],['T20 caps',p.t20],['IPL matches',p.ipl],['IPL 2026 team',p.team],['2026 IPL appearances',p.app],['Status',p.cls],['Reserve price',fm(p.res)+' (₹'+p.res+' lakh)'],['Auction result',r?(r.st==='sold'?'Sold to '+r.team+' for '+fm(r.price):'Unsold'):accSkipped(id)?'Not nominated':'Not yet auctioned']];
  $('#md').innerHTML=`<div class="card"><h2 style="font-size:40px">${p.name} ${FL[p.country]||''}</h2><table>${rows.map(r=>`<tr><td class="mut">${r[0]}</td><td><b>${r[1]??'—'}</b></td></tr>`).join('')}</table><p><button class="btn" onclick="pickPlayer(${p.sr})">Put on the block</button> <button class="btn s" onclick="$('#md').classList.remove('on')">Close</button></p></div>`;$('#md').classList.add('on')}
 // ---- Team section: presentation only. Same data, same calculations; players grouped by their existing primary role ----
 const TMX_CATS=[['WICKETKEEPER','Wicketkeepers (WK)','#f2b73a'],['BATTER','Batters','#6aa5ff'],['ALL-ROUNDER','All-rounders','#2ed47a'],['BOWLER','Bowlers','#ff7f8d']];
@@ -2160,21 +2163,21 @@ function Teams(){const k=ft.t||(S?S.cfg.team:'CSK'),cf=S?S.cfg:{max:25,os:8},t=S
  <div class="ts w2"><b class="r">${pc(y=>y.role==='BATTER')} BAT · ${pc(y=>y.role==='BOWLER')} BOWL · ${pc(y=>y.role==='ALL-ROUNDER')} AR · ${pc(y=>y.role==='WICKETKEEPER')} WK</b><span>auction buys by primary role</span></div></div></div>
  <section class="tsec" style="--sc:var(--gold)"><div class="tsh"><h3>RETAINED PLAYERS</h3><span class="tcount">${ret.length}</span></div><div class="tcats ph">${groups(ret).map(g=>block(g[0],g[1],rp2,false,g[0][0]==='NONE')).join('')}</div></section>
  <section class="tsec" style="--sc:${tcol(k)}"><div class="tsh"><h3>BOUGHT IN AUCTION</h3><span class="tcount">${buy.length}</span></div>${buy.length?`<div class="tcats ph">${groups(buy).map(g=>block(g[0],g[1],bp,true,true)).join('')}</div>`:'<div class="tempty">No players bought yet. Players this franchise wins at auction will appear here.</div>'}</section></div>`}
-function csv(){const h='Serial,Set,Name,Country,Role,Class,Reserve_L,Result,Team,Price_L';return h+'\n'+D.map(p=>{const r=S.res[p.sr]||{};return[p.sr,p.code,'"'+p.name+'"',p.country,p.role,p.cls,p.res,r.st||'pending',r.team||'',r.price||''].join(',')}).join('\n')}
+function csv(){const h='Serial,Set,Name,Country,Role,Class,Reserve_L,Result,Team,Price_L';return h+'\n'+D.map(p=>{const r=S.res[p.sr]||(accSkipped(p.sr)?{st:'not nominated'}:{});return[p.sr,p.code,'"'+p.name+'"',p.country,p.role,p.cls,p.res,r.st||'pending',r.team||'',r.price||''].join(',')}).join('\n')}
 // ===== Results: the single place for auction progress and outcomes =====
 // Presentation only. Reads the existing state (S.res, S.tm, S.hist, S.cfg), RET, D, squadOf(), stats(), fm(), tlogo(). Nothing is stored or recalculated elsewhere.
 // Teams, Franchise Status and Statistics are consolidated here; their old routes redirect (see go()).
 const RXR=[['BATTER','Batters','BAT','#6aa5ff'],['WICKETKEEPER','Wicketkeepers','WK','#f2b73a'],['ALL-ROUNDER','All-rounders','AR','#2ed47a'],['BOWLER','Bowlers','BOWL','#ff7f8d']],RXN='#8fa0c8';
 const RXM=[['n','Squad size',t=>t.n,v=>String(v)],['spent','Total spending',t=>t.spent,fm],['purse','Remaining purse',t=>t.purse,fm],['BATTER','Batters',t=>t.rc.BATTER,v=>String(v)],['BOWLER','Bowlers',t=>t.rc.BOWLER,v=>String(v)],['ALL-ROUNDER','All-rounders',t=>t.rc['ALL-ROUNDER'],v=>String(v)],['WICKETKEEPER','Wicketkeepers',t=>t.rc.WICKETKEEPER,v=>String(v)]];
 const RXV=[['sum','Auction Summary'],['sold','Sold Players'],['un','Unsold Players'],['all','Franchise Results'],['squad','Squad Details'],['cmp','Franchise Comparison']];
-const rxSig=()=>S?Object.keys(S.res).length+':'+S.phase+':'+(S.sales||[]).length:'';
+const rxSig=()=>S?Object.keys(S.res).length+':'+S.phase+':'+(S.sales||[]).length+':'+(S.acc?S.acc.st:''):'';
 function rxTeam(k){const t=S.tm[k],sq=squadOf(k),buys=t.sq.map(id=>({id,p:P(id),price:S.res[id]?S.res[id].price:0})).sort((a,b)=>b.price-a.price),spent=t.start-t.purse,rc={};
  RXR.forEach(r=>rc[r[0]]=sq.filter(z=>z.role===r[0]).length);rc.NONE=sq.filter(z=>!RXR.some(r=>r[0]===z.role)).length;
  return{k,sq,buys,start:t.start,purse:t.purse,spent,pct:t.start>0?spent/t.start*100:0,top:buys[0]||null,avg:buys.length?Math.round(spent/buys.length):0,rc,n:sq.length,nb:buys.length,nr:RET[k].length}}
 const rxAll=()=>Object.keys(TM).map(rxTeam);
-const rxMe=()=>S&&S.cfg&&S.tm[S.cfg.team]?S.cfg.team:null;
+const rxMe=()=>S&&S.cfg&&S.tm[S.cfg.team]&&!(guestOnly()&&!MPS.myTeam)?S.cfg.team:null;
 // processed lots in the order they were processed (newest first); pending players have no S.res entry so never appear
-function rxLists(){const o={};(S.hist||[]).forEach((h,i)=>{if(o[h.id]==null)o[h.id]=i});
+function rxLists(){const o={};[...((S.acc&&S.acc.hist)||[]),...(S.hist||[])].forEach((h,i)=>{o[h.id]=i});
  const r=Object.entries(S.res).map(([id,v])=>({id:+id,v,p:P(+id),o:o[id]!=null?o[id]:1e6+(+id)})).sort((a,b)=>a.o-b.o);r.forEach((x,i)=>x.no=i+1);r.reverse();
  return{all:r,sold:r.filter(x=>x.v.st==='sold'),un:r.filter(x=>x.v.st==='unsold')}}
 function rxGo(v,k){ft.rv=v;if(k)ft.rk=k;Results();window.scrollTo(0,0)}
@@ -2200,7 +2203,7 @@ function rxSummary(){
   <h1>${done?'Auction completed':'Auction in progress'}</h1>
   <p>${st.sold.length?st.sold.length+' sold for '+fm(st.spend):'No player sold yet'}${st.un.length?(st.sold.length?', ':'')+st.un.length+' unsold':''}${mt&&mt.nb?'. Your franchise, '+TM[me][0]+', has bought '+mt.nb+' and has '+fm(mt.purse)+' left':''}.</p>
   <div class="rx-prog" role="img" aria-label="${done_n} of ${D.length} players processed"><div class="rx-bl"><span>${done_n} of ${D.length} players processed</span><span>${pc}%</span></div><div class="rx-bar"><i style="width:${pc}%"></i></div></div>
-  <div class="rx-stats"><div class="rx-stat"><b>${st.sold.length}</b><span>Players sold</span></div><div class="rx-stat"><b>${st.un.length}</b><span>Players unsold</span></div><div class="rx-stat"><b class="gold">${fm(st.spend)}</b><span>Total spending</span></div><div class="rx-stat"><b>${L.length?fm(avg):'—'}</b><span>Average sold price</span></div>${st.rem?`<div class="rx-stat"><b>${st.rem}</b><span>Yet to be auctioned</span></div>`:''}</div></section>`;
+  <div class="rx-stats"><div class="rx-stat"><b>${st.sold.length}</b><span>Players sold</span></div><div class="rx-stat"><b>${st.un.length}</b><span>Players unsold</span></div><div class="rx-stat"><b class="gold">${fm(st.spend)}</b><span>Total spending</span></div><div class="rx-stat"><b>${L.length?fm(avg):'—'}</b><span>Average sold price</span></div>${st.rem?`<div class="rx-stat"><b>${st.rem}</b><span>Yet to be auctioned</span></div>`:''}${st.nn?`<div class="rx-stat"><b>${st.nn}</b><span>Not nominated</span></div>`:''}</div></section>`;
  const top=L.slice(0,5).map((x,i)=>`<li><span class="rx-n">${i+1}</span><div><b>${x.p.name}</b><small>${rxBadge(x.v.team)} ${rxRole(x.p.role)}</small></div><span class="rx-pr">${fm(x.v.price)}</span></li>`).join('');
  const recent=Q.all.slice(0,6).map(x=>x.v.st==='sold'?`<li class="is-sold"><span class="rx-st">Sold</span><div><b>${x.p.name}</b><small>to ${rxBadge(x.v.team)}</small></div><span class="rx-pr">${fm(x.v.price)}</span></li>`:`<li class="is-un"><span class="rx-st">Unsold</span><div><b>${x.p.name}</b><small>${rxRole(x.p.role)} · base ${fm(x.p.res)}</small></div><span class="rx-pr dim">—</span></li>`).join('');
  const hl=(l,x)=>x?`<div style="--c:${tcol(x.v.team)}"><small>${l}</small><b>${x.p.name}</b> <span class="gold">${fm(x.v.price)}</span><small>${TM[x.v.team][0]}</small></div>`:'';
@@ -2230,7 +2233,7 @@ function rxPlayer(z,k){const b=z.src==='Auction',price=b?S.res[z.id].price:RET[k
  return`<div class="rx-pc ${b?'bought':'ret'}" style="--c:${b?'var(--lime)':'var(--cy)'}">${rxAv(z,k,b?'var(--lime)':'var(--cy)')}<div><b>${z.name}</b></div><span class="rx-pr">${fm(price)}</span>
   <span class="rx-mt">${rxRole(z.role)}${sp?' · '+sp.toLowerCase():''}</span><span></span>
   <div class="rx-ft"><span>${FL[nat]||''} ${nat}${z.os?' ✈️':''}</span><span class="rx-chip ${b?'lime':'cy'}"><i></i>${b?'Bought by '+k:'Retained by '+k}</span></div></div>`}
-function rxSquad(){const T=rxAll(),k=ft.rk&&S.tm[ft.rk]?ft.rk:(rxMe()||T[0].k),t=T.find(x=>x.k===k),me=rxMe(),c=tcol(k),cf=S.cfg,src=['all','ret','buy'].includes(ft.rsrc)?ft.rsrc:'all',own=S.mp&&S.mp.own?S.mp.own[k]:'';
+function rxSquad(){if(guestOnly()&&!MPS.myTeam&&!(ft.rk&&S.tm[ft.rk]))return window.mpChoose('Squad');const T=rxAll(),k=ft.rk&&S.tm[ft.rk]?ft.rk:(rxMe()||T[0].k),t=T.find(x=>x.k===k),me=rxMe(),c=tcol(k),cf=S.cfg,src=['all','ret','buy'].includes(ft.rsrc)?ft.rsrc:'all',own=S.mp&&S.mp.own?S.mp.own[k]:'';
  const sx=slotsOf(tot(k),osn(k),cf.max,cf.os);
  const sw=`<div class="rx-sw" role="tablist" aria-label="Choose franchise">${T.map(x=>`<button type="button" style="--c:${tcol(x.k)}"${x.k===k?' aria-current="true"':''} onclick="rxGo('squad','${x.k}')">${tlogo(x.k,24)}${x.k}</button>`).join('')}</div>`;
  const fin=`<div class="rx-fin"><div class="rx-stat"><b>${fm(t.start)}</b><span>Initial purse</span></div><div class="rx-stat"><b class="gold">${fm(t.spent)}</b><span>Spent at auction</span></div><div class="rx-stat"><b>${fm(t.purse)}</b><span>Remaining purse</span></div>
@@ -2265,7 +2268,7 @@ function Stats(){const mx=Math.max(...Object.keys(TM).map(k=>S?S.tm[k].start:CAP
  <h2 style="margin-top:14px">Average price by role</h2><div class="card">${roles.map(r=>{const a=sold.filter(x=>P(+x[0]).role===r);return`<div>${r}: <b class="gold">${a.length?fm(Math.round(a.reduce((s,x)=>s+x[1].price,0)/a.length)):'—'}</b> across ${a.length} sold</div>`}).join('')}</div>`}
 
 let LU;try{LU=JSON.parse(localStorage.getItem('ipl27lu'))}catch(e){}if(!LU||!LU.lu)LU={lu:{},rr:{}};
-const saveLU=()=>{if(MPS.on)return;try{localStorage.setItem('ipl27lu',JSON.stringify(LU))}catch(e){}};
+const saveLU=()=>{if(MPS.on){if(MPS.keepLU)MPS.keepLU();return}try{localStorage.setItem('ipl27lu',JSON.stringify(LU))}catch(e){}};
 const RLB={WICKETKEEPER:'Wicketkeepers',BATTER:'Batters','ALL-ROUNDER':'All-rounders',BOWLER:'Bowlers'},emptyL=()=>({xi:[],sub:[],conf:false,lost:0});
 function squadOf(k){const a=RET[k].map((r,i)=>{const id=k+':'+i;return{id,name:r.n+(r.t?' (T)':''),role:eff(id).p,sp:eff(id).sp,os:r.os,nat:r.os?'Overseas':'India',src:'Retained'}});
  const b=S?S.tm[k].sq.map(id=>{const p=P(id);return{id,name:p.name,role:eff(id).p,sp:eff(id).sp,os:fo(p),nat:p.country,src:'Auction'}}):[];return a.concat(b)}
@@ -2486,20 +2489,20 @@ if(repairQueue())setTimeout(()=>warn('Your saved auction was in list order. Play
 if(S&&S.tm&&S.tm.MI.start===3260){S.tm.MI.start=3025;S.tm.MI.purse-=235;if(S.cur&&S.cur.ai)delete S.cur.ai.MI;save();
  if(S.tm.MI.purse<0)setTimeout(()=>warn('This saved auction has MI spending above the corrected ₹30.25 Cr purse. Please start a new auction.'),0)}
 if(S&&S.cur&&S.phase==='bid'&&S.cur.bg&&(S.cur.st==='LIVE'||S.cur.st==='PAUSED'))autoResolve(S.cur);
-if(S&&S.cur&&S.phase==='bid'){const c=S.cur;if(c.st==='LIVE'&&!c.dl)resetClock(c);if(c.st==='PAUSED'&&c.rem==null)c.rem=S.cfg.timer*1000;if(c.passed==null)c.passed=false;if((c.st==='SOLD'||c.st==='UNSOLD')&&S.auto)setTimeout(nextPlayer,1500)}
+if(S&&S.cur&&S.phase==='bid'){const c=S.cur;if(c.st==='LIVE'&&!c.dl)resetClock(c);if(c.st==='PAUSED'&&c.rem==null)c.rem=S.cfg.timer*1000;if(c.passed==null)c.passed=false;if((c.st==='SOLD'||c.st==='UNSOLD')&&S.auto)setTimeout(()=>{if(!MPS.on)nextPlayer()},1500)}
 // ================= MULTIPLAYER: online rooms on Firebase (Realtime Database + Anonymous sign-in) =================
 // WEBSITE OWNER, ONE TIME ONLY: paste your Firebase web config below, then publish database.rules.json.
 // Players never see or enter any of this. Example:
 // const MP_FIREBASE={apiKey:'AIza...',authDomain:'your-project.firebaseapp.com',databaseURL:'https://your-project-default-rtdb.firebaseio.com',projectId:'your-project',appId:'1:...'};
 const MP_FIREBASE = {
-  apiKey: "AIzaSyB2zr6HwfEvbS4aLBmBM9qDiTEqA4RT7lc",
-  authDomain: "ipl-auction-arena-2027.firebaseapp.com",
-  databaseURL: "https://ipl-auction-arena-2027-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ipl-auction-arena-2027",
-  storageBucket: "ipl-auction-arena-2027.firebasestorage.app",
-  messagingSenderId: "725451483396",
-  appId: "1:725451483396:web:1de895e59a65c403564851",
-  measurementId: "G-1T5M2DY28P"
+  apiKey: "AIzaSyCmQLNxqTSxlINVqauffehW-BqB0uev3JQ",
+  authDomain: "ipl-auction-arena-test-170800.firebaseapp.com",
+  databaseURL: "https://ipl-auction-arena-test-170800-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ipl-auction-arena-test-170800",
+  storageBucket: "ipl-auction-arena-test-170800.firebasestorage.app",
+  messagingSenderId: "107256119971",
+  appId: "1:107256119971:web:bf1084273d8c50b8ef7516",
+  measurementId: "G-XB0484NDWE"
 };
 const MP_MAX_PLAYERS=10;
 (function(){
@@ -2526,6 +2529,7 @@ const MP_MAX_PLAYERS=10;
   connecting=withTimeout((async()=>{if(!configured())throw Object.assign(new Error('unconfigured'),{code:'mp/unconfigured'});
    await loadSDK();if(!firebase.apps.length)firebase.initializeApp(MP_FIREBASE);
    const au=firebase.auth();try{await au.setPersistence(firebase.auth.Auth.Persistence.SESSION)}catch(e){}
+   await new Promise(ok=>{const un=au.onAuthStateChanged(()=>{setTimeout(()=>un(),0);ok()})});
    const cred=au.currentUser?{user:au.currentUser}:await au.signInAnonymously();uid=cred.user.uid;
    db=firebase.database();db.ref('.info/serverTimeOffset').on('value',s=>{off=s.val()||0});
    db.ref('.info/connected').on('value',s=>{if(s.val()&&R&&MPS.on)presence()})})(),15000).finally(()=>{connecting=null});
@@ -2534,7 +2538,7 @@ const MP_MAX_PLAYERS=10;
  // ---------- room lifecycle ----------
  function getNick(){const e=$('#mp_n');const v=((e&&e.value)||nick||'').trim().slice(0,14);if(!v){warn('Enter your name first.');return''}nick=v;try{localStorage.setItem('ipl27nick',v)}catch(x){}return v}
  const gen=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-async function claimSeat(){for(let i=0;i<MP_MAX_PLAYERS;i++){const r=await R.child('seats/'+i).transaction(c=>c?(c===uid?c:undefined):uid).catch(()=>({committed:false}));if(r.committed)return i}return -1}
+async function claimSeat(){const order=[...Array(MP_MAX_PLAYERS).keys()];if(mySeat>=0)order.unshift(mySeat);for(const i of order){const r=await R.child('seats/'+i).transaction(c=>c?(c===uid?c:undefined):uid).catch(()=>({committed:false}));if(r.committed)return i}return -1}
  async function create(){if(MPS.on||busy)return;if(!getNick())return;busy=1;warn('Creating your room...',1);
   try{await connect();let code='',n=0;for(;n<8;n++){code=gen();const s=await db.ref('rooms/'+code+'/meta').once('value');if(!s.exists())break}
    if(n===8)throw new Error('codes');R=db.ref('rooms/'+code);
@@ -2546,21 +2550,22 @@ async function claimSeat(){for(let i=0;i<MP_MAX_PLAYERS;i++){const r=await R.chi
   try{await connect();const s=await db.ref('rooms/'+code+'/meta').once('value');if(!s.exists())return warn('Room '+code+' was not found. Check the code and try again.');
    R=db.ref('rooms/'+code);mySeat=await claimSeat();if(mySeat<0){R=null;return warn('Room '+code+' is full ('+MP_MAX_PLAYERS+' players).')}enter(code,false)}
   catch(e){R=null;warn(errMsg(e))}finally{busy=0}}
- function enter(code,isHost){save();vHush();S=null;LU.lu={};ft={};MPS.on=1;MPS.host=isHost?1:0;MPS.room=code;MPS.pub=pub;first=true;applied=-1;liveC=null;lastKey='';joinedAt=now();
+ function enter(code,isHost,back){if(!back)save();vHush();S=null;LU.lu={};ft={};MPS.on=1;MPS.host=isHost?1:0;MPS.room=code;MPS.pub=pub;MPS.send=send;first=true;applied=-1;liveC=null;lastKey='';joinedAt=(back&&back.joined)||now();seenMe=0;shownMy=undefined;MPS.keepLU=keepLU;
   presence();
-  sub(R.child('members'),'value',s=>{members=s.val()||{};chip();drawCard()});
-  sub(R.child('teams'),'value',s=>{teams=s.val()||{};onTeams()});
+  sub(R.child('members'),'value',s=>{members=s.val()||{};if(members[uid])seenMe=1;else if(seenMe){seenMe=0;presence()}chip();drawCard()});
+  sub(R.child('meta'),'value',s=>{if(!s.exists()&&MPS.on){const c=MPS.room;leave();panel('Room '+c+' has expired or no longer exists.')}});
+  sub(R.child('teams'),'value',s=>{teams=s.val()||{};if(!want){const m=myTeam();if(m){want=m;R.child('teams/'+m).onDisconnect().remove()}}if(want&&!teams[want]&&seenMe)presence();onTeams()});
   sub(R.child('host'),'value',s=>{hostInfo=s.val();if(!hostInfo&&!noneSince)noneSince=Date.now();if(hostInfo)noneSince=0;onHost()});
   sub(R.child('hb'),'value',s=>{hbv=s.val()||0});
   sub(R.child('state'),'value',s=>{if(!MPS.host)applyFull(s.val())});
   sub(R.child('live'),'value',s=>{liveC=s.val();if(!MPS.host)applyLive()});
   iv.push(setInterval(tickMP,2000));iv.push(setInterval(uiTick,250));
   if(isHost)startHostDuties();
-  go('home');try{window.scrollTo(0,0)}catch(e){}warn(isHost?'Room '+code+' is ready. Share the code with your friends.':'You joined room '+code+'.',1)}
+  remember();go(S?'auction':'home');try{window.scrollTo(0,0)}catch(e){}if(back)return;warn(isHost?'Room '+code+' is ready. Share the code with your friends.':'You joined room '+code+'.',1)}
  async function presence(){if(!R||!MPS.on)return;try{if(mySeat<0||(await R.child('seats/'+mySeat).once('value')).val()!==uid)mySeat=await claimSeat();if(mySeat<0){warn('Your seat in the room was lost and the room is now full.');return leave()}
-  const m=R.child('members/'+uid);m.onDisconnect().remove();R.child('seats/'+mySeat).onDisconnect().remove();await m.set({name:nick,joined:joinedAt,seat:mySeat});
+  await setMember();remember();
   if(want){const t=R.child('teams/'+want);t.transaction(c=>c?(c===uid?c:undefined):uid).then(r=>{if(r.committed)t.onDisconnect().remove()}).catch(()=>{})}}catch(e){}}
- async function leave(){if(!MPS.on)return;const wasH=MPS.host,r=R,seat=mySeat;subs.forEach(f=>f());subs=[];iv.forEach(clearInterval);iv=[];if(cmdRef){cmdRef.off();cmdRef=null}
+ async function leave(){if(!MPS.on)return;forget();const wasH=MPS.host,r=R,seat=mySeat;subs.forEach(f=>f());subs=[];iv.forEach(clearInterval);iv=[];if(cmdRef){cmdRef.off();cmdRef=null}
   const t=myTeam();MPS.on=0;MPS.host=0;MPS.room='';MPS.pub=null;want=null;mySeat=-1;
   try{r.child('members/'+uid).onDisconnect().cancel();if(seat>=0)r.child('seats/'+seat).onDisconnect().cancel();
    if(t){r.child('teams/'+t).onDisconnect().cancel();await r.child('teams/'+t).remove()}
@@ -2572,36 +2577,93 @@ async function claimSeat(){for(let i=0;i<MP_MAX_PLAYERS;i++){const r=await R.chi
   try{const v=JSON.parse(localStorage.getItem('ipl27lu'));LU=v&&v.lu?v:{lu:{},rr:LU.rr}}catch(e){}LU.rr=LU.rr||{};LU.rs=LU.rs||{};ft={};
   if(!S)return;delete S.mp;S.cfg.allAI=false;S.manual=false;S.scout=false;S.auto=true;const c=S.cur;if(!c||S.phase!=='bid')return;delete c.ai;
   if(c.st==='LIVE')c.dl=0;if(c.st==='SOLD'||c.st==='UNSOLD')setTimeout(nextPlayer,1500)}
+ // ---------- refresh recovery (session kept for this browser tab only) ----------
+ const SKEY='ipl27mp';
+ let seenMe=0,attempt=0;
+ const sGet=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
+ const sSet=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const remember=()=>{if(MPS.on&&R)sSet(SKEY,{room:MPS.room,name:nick,seat:mySeat,team:want,host:MPS.host,joined:joinedAt})};
+ const forget=()=>{[SKEY,SKEY+'lu',SKEY+'h'].forEach(k=>sSet(k,null))};
+ const keepLU=()=>sSet(SKEY+'lu',{room:MPS.room,LU});
+ const setMember=()=>{const m=R.child('members/'+uid);m.onDisconnect().remove();R.child('seats/'+mySeat).onDisconnect().remove();return m.set({name:nick,joined:joinedAt,seat:mySeat})};
+ // the last thing a page does before reloading: send any pending update; the host also keeps what is never published (undo history, AI plans)
+ window.addEventListener('pagehide',()=>{if(!MPS.on||!R)return;remember();if(!MPS.host||!S)return;
+  if(pubT){clearTimeout(pubT);pubT=0;publish()}
+  sSet(SKEY+'h',{room:MPS.room,seq,lot:S.cur&&S.cur.id,ai:S.cur&&S.cur.ai,hist:S.hist,accHist:S.acc&&S.acc.hist})});
+ // a duplicated tab copies the session; it must not take over while the original is still open
+ const bc=window.BroadcastChannel?new BroadcastChannel(SKEY):null;
+ if(bc)bc.addEventListener('message',e=>{const q=e.data&&e.data.q;if(q&&MPS.on&&q===MPS.room+'|'+uid)bc.postMessage({a:q})});
+ const otherTab=key=>new Promise(ok=>{if(!bc)return ok(false);const done=v=>{bc.removeEventListener('message',f);ok(v)},f=e=>{if(e.data&&e.data.a===key)done(true)};bc.addEventListener('message',f);bc.postMessage({q:key});setTimeout(()=>done(false),300)});
+ function panel(msg){let o=$('#mprec');if(msg===null){if(o)o.remove();return}
+  if(!o){o=document.createElement('div');o.id='mprec';o.style.cssText='position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(3,7,20,.94)';
+   o.innerHTML='<div class="card" style="max-width:420px;width:100%;text-align:center"><p id="mprec_t" role="status"></p><button type="button" class="btn s" style="margin-top:12px" onclick="MPUI.home()">Return home</button></div>';document.body.appendChild(o)}
+  $('#mprec_t').textContent=msg}
+ // give up any seat or franchise already taken back
+ function drop(){if(R&&mySeat>=0){try{const paths=['members/'+uid,'seats/'+mySeat];if(want)paths.push('teams/'+want);paths.forEach(k=>{const x=R.child(k);x.onDisconnect().cancel();x.remove().catch(()=>{})})}catch(e){}}R=null;mySeat=-1;want=null}
+ function goHome(){attempt++;busy=0;if(!MPS.on){drop();forget();restoreSolo();go('home')}panel(null)}
+ async function resume(ses){const code=ses.room,my=++attempt;busy=1;nick=ses.name||nick;
+  if(S){save();S=null;paint()}panel('Reconnecting to room '+code+'...');
+  const step=async p=>{const v=await withTimeout(p,10000);if(my!==attempt)throw new Error('cancelled');return v};
+  const end=msg=>{drop();forget();busy=0;panel(msg)};
+  try{await connect();if(my!==attempt)return;
+   if(await step(otherTab(code+'|'+uid)))return end('Room '+code+' is already open in another tab.');
+   const r=db.ref('rooms/'+code);
+   if(!(await step(r.child('meta').once('value'))).exists())return end('Room '+code+' has expired or no longer exists.');
+   R=r;
+   // host: reclaim at once (a higher term cancels a takeover in progress) and restart the heartbeat
+   let host=(await step(r.child('host').once('value'))).val(),isHost=false;
+   if(host&&host.uid===uid){const x=await step(r.child('host').transaction(c=>c&&c.uid!==uid?undefined:{uid,term:c?c.term+1:1}).catch(e=>{if(/PERMISSION/i.test(e.code+' '+e.message))return{committed:true,snapshot:null};throw e}));
+    if(x.committed){isHost=true;host=(x.snapshot&&x.snapshot.val())||host;await step(r.child('hb').set(TS()))}}
+   mySeat=ses.seat>=0?ses.seat:-1;mySeat=await step(claimSeat());
+   if(mySeat<0)return end('Room '+code+' is full, so your seat could not be restored.');
+   joinedAt=ses.joined||now();await step(setMember());
+   let lost='';want=null;
+   if(ses.team&&TM[ses.team]){const t=r.child('teams/'+ses.team),x=await step(t.transaction(c=>c?(c===uid?c:undefined):uid));
+    if(x.committed){want=ses.team;t.onDisconnect().remove()}else lost=ses.team}
+   const a=await step(Promise.all(['members','teams','state','live'].map(k=>r.child(k).once('value'))));
+   members=a[0].val()||{};teams=a[1].val()||{};
+   const msg=lost?'Reconnected, but '+lost+' was taken while you were away. Choose a free franchise.':isHost?'Reconnected. You are still the host of room '+code+'.':ses.host?'Reconnected. Another player became host while you were away.':'Reconnected to room '+code+'.';
+   busy=0;panel(null);enter(code,false,{joined:joinedAt});MPS.myTeam=myTeam();
+   const lu=sGet(SKEY+'lu');if(lu&&lu.room===code&&lu.LU)Object.assign(LU,lu.LU);
+   if(isHost){const st=a[2].val(),k=sGet(SKEY+'h');hostInfo=host;loadAsHost(st,a[3].val(),msg);
+    if(S&&st&&k&&k.room===code&&k.seq===st.seq){S.hist=k.hist||[];if(S.acc&&k.accHist)S.acc.hist=k.accHist;
+     if(S.cur&&k.ai&&k.lot===S.cur.id){S.cur.ai=k.ai;S.mp.hum.forEach(t=>delete S.cur.ai[t])}}}
+   else warn(msg,1)}
+  catch(e){if(my!==attempt)return;
+   if(/PERMISSION_DENIED/i.test(e.code+' '+e.message))return end('Room '+code+' has expired or is no longer available.');
+   panel('Connection problem. Trying again to reconnect to room '+code+'...');setTimeout(()=>{if(my===attempt)resume(ses)},3000)}}
  // ---------- franchises ----------
  async function claim(t){if(!MPS.on||myTeam()===t)return;const ref=R.child('teams/'+t),r=await ref.transaction(c=>c?undefined:uid);
-  if(!r.committed)return warn(t+' is already taken.');const old=myTeam();want=t;ref.onDisconnect().remove();
+  if(!r.committed)return warn(t+' is already taken.');const old=myTeam();want=t;remember();ref.onDisconnect().remove();
   if(old&&old!==t){R.child('teams/'+old).onDisconnect().cancel();await R.child('teams/'+old).remove()}}
- async function release(){const t=myTeam();if(!t)return;want=null;R.child('teams/'+t).onDisconnect().cancel();await R.child('teams/'+t).remove()}
+ async function release(){const t=myTeam();if(!t)return;want=null;remember();R.child('teams/'+t).onDisconnect().cancel();await R.child('teams/'+t).remove()}
+ let shownMy;
  function onTeams(){MPS.myTeam=myTeam();
-  if(MPS.host){syncHum()}else if(S){const mt=myTeam();if(mt)S.cfg.team=mt;if(S.cur)S.cur.passed=!!(mt&&S.cur.pt&&S.cur.pt[mt]);rp()}
+  let own=0;if(!MPS.host&&shownMy!==MPS.myTeam){const first=shownMy===undefined;shownMy=MPS.myTeam;if(!first){ft.rk=null;own=1}}
+  if(MPS.host){syncHum()}else if(S){const mt=myTeam();if(mt)S.cfg.team=mt;if(S.cur)S.cur.passed=!!(mt&&S.cur.pt&&S.cur.pt[mt]);rp();if(own&&view==='results'&&S.res)Results()}
   homeForm();drawCard()}
  function syncHum(){if(!S)return;S.mp=S.mp||{};const hum=Object.keys(teams).filter(t=>TM[t]);S.mp.room=MPS.room;S.mp.hum=hum;S.mp.own={};
   hum.forEach(t=>{const m=members[teams[t]];S.mp.own[t]=m?m.name:'Player'});const mt=myTeam();if(mt)S.cfg.team=mt;
   if(S.cur&&S.cur.ai)hum.forEach(t=>delete S.cur.ai[t]);pub();rp()}
  // ---------- host side ----------
  function startHostDuties(){cmdRef=R.child('cmds');cmdRef.remove().catch(()=>{}).then(()=>{if(MPS.on&&MPS.host)cmdRef.on('child_added',onCmd)})}
- function onCmd(s){const m=s.val();s.ref.remove().catch(()=>{});if(!m||!S||!MPS.host||S.phase!=='bid')return;const c=S.cur;if(!c||m.lot!==c.id||teams[m.team]!==m.uid||!(S.mp&&S.mp.hum.includes(m.team)))return;
+ function onCmd(s){const m=s.val();s.ref.remove().catch(()=>{});if(m&&m.type==='nom'){if(S&&MPS.host&&S.mp&&teams[m.team]===m.uid&&S.mp.hum.includes(m.team))m.draft?accDraft(m.team,m.ids):accSet(m.team,m.ids,!!m.conf);return}if(!m||!S||!MPS.host||S.phase!=='bid')return;const c=S.cur;if(!c||m.lot!==c.id||teams[m.team]!==m.uid||!(S.mp&&S.mp.hum.includes(m.team)))return;
   if(m.type==='bid'){if(c.st!=='LIVE'||(c.pt&&c.pt[m.team])||(m.team===S.cfg.team&&c.passed)||m.np!==nextP())return;bid(m.team)}
   else if(m.type==='pass')hostPass(m.team)}
  function hostPass(team){if(!S||S.phase!=='bid')return;let c=S.cur;if(!c||c.st==='SOLD'||c.st==='UNSOLD')return warn('This player has already been resolved.');
   if(c.st==='UPCOMING'){startBidding();c=S.cur}if(c.st==='LIVE'&&rem(c)<=0)return team===S.cfg.team?warn('Bidding has closed for this player.'):undefined;c.pt=c.pt||{};if(c.pt[team])return;c.pt[team]=1;if(team===S.cfg.team)c.passed=true;if(c.ai)delete c.ai[team];note(team+' passed on '+nm(P(c.id)));
   const hum=(S.mp&&S.mp.hum)||[];if(hum.length&&hum.every(t=>c.pt[t])){c.passed=true;c.bg=true;autoResolve(c)}else{save();rp()}}
- function loadAsHost(st,lv){vHush();MPS.host=1;if(st&&st.json){try{S=clean(st.json)}catch(e){S=null}}
+ function loadAsHost(st,lv,msg){vHush();MPS.host=1;if(st&&st.json){try{S=clean(st.json)}catch(e){S=null}}
   if(S){S.hist=[];S.mp=S.mp||{hum:[],own:{}};if(lv&&st&&lv.base===st.seq){try{const l=clean(lv.json);S.cur=l.cur;S.paused=l.paused;S.phase=l.phase;if(l.log&&l.log.length)S.log=l.log.concat(S.log.filter(x=>!l.log.includes(x))).slice(0,80)}catch(e){}}
    const c=S.cur;if(c){delete c.ai;if(c.st==='LIVE'&&c.dl)c.dl-=off;c.passed=!!(myTeam()&&c.pt&&c.pt[myTeam()])}}
   seq=st?st.seq:0;lastKey='';startHostDuties();if(S){syncHum();save();
    const c=S.cur;if(S.phase==='bid'&&c&&S.auto){if(c.st==='SOLD'||c.st==='UNSOLD')setTimeout(nextPlayer,3500);else if(c.st==='UPCOMING')setTimeout(startBidding,800)}}
-  go(S?'auction':'home');warn('The previous host left. You are now the host.',1)}
- function demote(){MPS.host=0;vHush();if(cmdRef){cmdRef.off();cmdRef=null}first=true;applied=-1;
+  go(S?'auction':'home');remember();warn(msg||'The previous host left. You are now the host.',1)}
+ function demote(){MPS.host=0;remember();vHush();if(cmdRef){cmdRef.off();cmdRef=null}first=true;applied=-1;
   Promise.all([R.child('state').once('value'),R.child('live').once('value')]).then(a=>{liveC=a[1].val();applyFull(a[0].val())})}
  function onHost(){if(MPS.host&&hostInfo&&hostInfo.uid!==uid)demote();chip();drawCard()}
  // ---------- publishing (host only) ----------
- function bigKey(){const c=S.cur;return[S.phase,S.cs,S.round,S.unl,c&&c.id,c&&(c.st==='SOLD'||c.st==='UNSOLD'),Object.keys(S.res).length,S.mp.hum.join(),Object.values(S.mp.own).join(),S.cfg.allAI,S.manual,S.accel,S.auto].join('|')}
+ function bigKey(){const c=S.cur;return[S.phase,S.cs,S.round,S.unl,c&&c.id,c&&(c.st==='SOLD'||c.st==='UNSOLD'),Object.keys(S.res).length,S.mp.hum.join(),Object.values(S.mp.own).join(),S.cfg.allAI,S.manual,S.accel,S.auto,S.acc?[JSON.stringify(S.acc.draft),S.acc.st,Object.keys(S.acc.conf).join(),Object.values(S.acc.noms).map(a=>a.join('.')).join(';')].join('/'):''].join('|')}
  const liveObj=()=>({base:seq,json:JSON.stringify({cur:curOut(S.cur),paused:S.paused,phase:S.phase,log:S.log.slice(0,12)},REP)});
  function pub(){if(pubT)return;pubT=setTimeout(()=>{pubT=0;publish()},150)}
  function publish(){if(!MPS.on||!MPS.host||!S||!R)return;S.mp=S.mp||{hum:[],own:{}};S.mp.room=MPS.room;
@@ -2687,10 +2749,102 @@ async function claimSeat(){for(let i=0;i<MP_MAX_PLAYERS;i++){const r=await R.chi
   if(MPS.host){if(!myTeam())return warn('Take your franchise in the room panel first.');return hostPass(S.cfg.team)}
   const c=S.cur,mt=myTeam();if(!mt)return warn('Take a franchise in the room panel first.');if(c.st==='SOLD'||c.st==='UNSOLD')return warn('This player has already been resolved.');if(c.passed)return;
   send({type:'pass',team:mt,lot:c.id});c.passed=true;warn('You passed on this player.',1);rp()};
- window.MPUI={create,join,leave,claim,release,copyCode,copyLink};
+ // a guest who holds no franchise yet watches the live auction; the host's franchise (S.cfg.team) must not be shown as theirs
+ const spec=()=>!!(MPS.on&&!MPS.host&&S&&!myTeam());
+ const pickCard=(all,title)=>{const free=Object.keys(TM).filter(t=>!teams[t]),nmU=u=>members[u]?esc(members[u].name):'a player';
+  return`<div class="card" id="mppick" style="margin-top:8px"><b>${title?title+': ':''}Choose your franchise</b><p class="mut" style="margin:4px 0 8px">${free.length?'You have not taken a franchise in room '+MPS.room+' yet. Take a free one to bid and see your own squad and purse.':'Every franchise is taken, so you are watching.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${(all?Object.keys(TM):free).map(t=>teams[t]?`<button class="btn s dis" disabled style="border-top:3px solid ${tcol(t)}" title="Taken by ${nmU(teams[t])}">${t} · ${nmU(teams[t])}</button>`:`<button class="btn" style="border-top:3px solid ${tcol(t)}" onclick="MPUI.claim('${t}')">Take ${t}</button>`).join('')}</div></div>`};
+ window.mpChoose=title=>pickCard(true,title);
+ const _mi=window.myInfo;window.myInfo=function(){return spec()?pickCard(false):_mi.apply(this,arguments)};
+ const _dk=window.dock;window.dock=function(){return spec()?'':_dk.apply(this,arguments)};
+ const _lp=window.laPanel;window.laPanel=function(){return spec()?'':_lp.apply(this,arguments)};
+ const _la=window.laArena;window.laArena=function(){const h=_la.apply(this,arguments);return spec()&&typeof h==='string'?h.replace(/<i>YOU<\/i>/g,'').replace(/ mine(?=[ "])/g,''):h};
+ window.MPUI={create,join,leave,claim,release,copyCode,copyLink,home:goHome};
+ // after a refresh, return to the room this tab was in (a different invite link wins)
+ const ses=sGet(SKEY);
+ if(ses&&/^[A-Z]{5}$/.test(ses.room)&&(!urlRoom||urlRoom===ses.room)&&configured()){busy=1;document.addEventListener('DOMContentLoaded',()=>resume(ses))}
  // opened from an invite link: bring the join panel into view
  if(urlRoom)setTimeout(()=>{const e=$('#hp-mp')||$('#mpcard');if(e)e.scrollIntoView({block:'start'})},300);
 })();
 
 paint();
-</script></body></html>
+</script>
+<script id="acc-ext">
+/* ===== Accelerated Auction extension (nominations -> queue -> existing bidding engine) ===== */
+let accSel={},accF={q:'',role:'',nat:''};
+const codeOf=id=>S&&S.acc&&S.acc.st==='live'&&S.acc.ids.includes(id)?'ACC':P(id).code;
+const accHum=()=>MPS.on?((S.mp&&S.mp.hum)||[]):[S.cfg.team];
+const accLim=tc=>MPS.on?3:(tc===S.cfg.team?5:3);               // Solo human 5, everyone else 3
+const accPool=()=>D.filter(p=>(!S.res[p.sr]||S.res[p.sr].st==='unsold')&&!Object.values(S.tm).some(t=>t.sq.includes(p.sr))).map(p=>p.sr);
+// legality of buying `ids` together at base price: squad size, overseas cap, purse and minimum-squad reserve
+function accFit(tc,ids){let n=tot(tc),o=osn(tc),pu=S.tm[tc].purse;for(const id of ids){const p=P(id),rs=Math.max(0,S.cfg.min-n-1)*30;
+ if(n>=S.cfg.max||(fo(p)&&o>=S.cfg.os)||pu-p.res<rs)return false;n++;pu-=p.res;if(fo(p))o++}return true}
+function accAI(tc,pool){const by={};shuffle(pool.slice()).forEach(id=>(by[P(id).role]=by[P(id).role]||[]).push(id));
+ const roles=shuffle(Object.keys(by)),out=[];
+ for(let g=0;g<4&&out.length<3;g++){let got=0;for(const r of roles){if(out.length>=3)break;const l=by[r];
+  while(l.length){const id=l.pop();if(accFit(tc,out.concat(id))){out.push(id);got=1;break}}}if(!got)break}
+ return out}
+function accTrigger(){if(!S||S.round!==1||S.acc||setsList()[S.cs]!=='FA2')return false;
+ S.cur=null;S.paused=false;S.phase='accnom';S.acc={st:'nom',noms:{},conf:{},ids:[]};accSel={};
+ note('FA2 completed. Accelerated Auction: franchises are nominating players.');return true}
+function accSet(team,ids,conf){const a=S&&S.acc;if(!a||a.st!=='nom'||!accHum().includes(team))return false;
+ const pool=new Set(accPool());ids=[...new Set(ids||[])].filter(i=>pool.has(i)).slice(0,accLim(team));
+ while(ids.length&&!accFit(team,ids))ids.pop();a.noms[team]=ids;(a.draft=a.draft||{})[team]=ids.slice();if(conf)a.conf[team]=1;else delete a.conf[team];
+ if(accHum().every(t=>a.conf[t]))accLock();else{save();rp()}return true}
+function accDraft(team,ids){const a=S&&S.acc;if(!a||a.st!=='nom'||a.conf[team]||!accHum().includes(team))return;const pool=new Set(accPool()),l=[...new Set(ids||[])].filter(i=>pool.has(i)).slice(0,accLim(team));while(l.length&&!accFit(team,l))l.pop();(a.draft=a.draft||{})[team]=l;save()}
+function accLock(){const a=S&&S.acc;if(!a||a.st!=='nom'||(MPS.on&&!MPS.host))return;   // host/solo only; st guard blocks duplicate generation
+ const hum=accHum(),pool=accPool(),pset=new Set(pool),all=[];
+ Object.keys(TM).forEach(k=>{if(!hum.includes(k)&&!a.conf[k])a.noms[k]=accAI(k,pool)});
+ Object.values(a.noms).forEach(l=>l.forEach(id=>all.push(id)));
+ a.ids=shuffle([...new Set(all)].filter(id=>pset.has(id)));a.st='ready';
+ note('Nominations locked: '+a.ids.length+' unique players in the accelerated queue.');save();rp()}
+function accEarly(){const a=S&&S.acc;if(!a||a.st!=='nom'||(MPS.on&&!MPS.host))return;const m=accMy(),wait=accHum().filter(t=>!a.conf[t]);
+ if(wait.length&&!confirm('Lock nominations early?\n\nNot yet confirmed: '+wait.join(', ')+'.\nTheir unconfirmed picks will be lost'+(m&&wait.includes(m)?' (your own ticked players will be included)':'')+'. This cannot be changed once locked.'))return;
+ if(m&&wait.includes(m)){const pool=new Set(accPool());a.noms[m]=(accSel[m]||[]).filter(i=>pool.has(i)).slice(0,accLim(m))}
+ accLock()}
+function accStart(){const a=S&&S.acc;if(!a||a.st!=='ready'||(MPS.on&&!MPS.host))return;
+ const nom=new Set(a.ids);a.prev={};a.ids.forEach(id=>{if(S.res[id]&&S.res[id].st==='unsold'){a.prev[id]=S.res[id];delete S.res[id]}});
+ const skip=S.q.filter(id=>!S.res[id]&&!nom.has(id));a.skip=skip;a.hist=(S.hist||[]).slice();const sk=new Set(skip);
+ S.q=S.q.filter(id=>!nom.has(id)&&!sk.has(id)).concat(a.ids);a.st='live';
+ S.cs=setsList().length-1;S.unl=S.cs;S.hist=[];S.accel=true;startP();
+ if(S.phase==='bid'&&S.auto)startBidding();else{save();rp()}}
+if(S&&S.acc&&S.res)Object.keys(S.res).forEach(id=>{if(S.res[id].acc){delete S.res[id];(S.acc.skip=S.acc.skip||[]).push(+id)}});
+const _undo=undo;undo=function(){const w=S&&S.phase==='accnom';_undo();if(w&&S&&S.phase==='bid')delete S.acc};
+function accTog(id){const my=MPS.on?MPS.myTeam:S.cfg.team,a=S.acc;if(!my||!a||a.st!=='nom'||a.conf[my])return;
+ const s=accSel[my]=accSel[my]||[],i=s.indexOf(id);
+ if(i>=0)s.splice(i,1);else{if(s.length>=accLim(my))return warn('Nomination limit reached ('+accLim(my)+').');
+  if(!accFit(my,s.concat(id)))return warn(my+' cannot legally buy this player (squad, overseas or purse limit).');s.push(id)}
+ if(MPS.on&&!MPS.host)MPS.send({type:'nom',team:my,ids:s.slice(),draft:1});else accDraft(my,s);   // unconfirmed ticks survive reloads
+ accRefresh()}
+function accConfirm(on){const my=MPS.on?MPS.myTeam:S.cfg.team;if(!my)return;
+ if(MPS.on&&!MPS.host){MPS.send({type:'nom',team:my,ids:accSel[my]||[],conf:on?1:0});return warn(on?'Nominations sent to the host.':'Reopening nominations...',1)}
+ accSet(my,accSel[my]||[],on)}
+function accRefresh(){const l=$('#accList');if(!l){paint();return}l.innerHTML=accRows();const c=$('#accCnt');if(c)c.textContent=accCount()}
+const accMy=()=>MPS.on?MPS.myTeam:S.cfg.team;
+const accCount=()=>{const m=accMy();return m&&S.acc.st==='nom'||m&&S.acc.noms[m]?((accSel[m]||[]).length)+' / '+accLim(m):'–'};
+function accRows(){const m=accMy(),a=S.acc,sel=(m&&accSel[m])||[],hum=accHum(),can=m&&hum.includes(m)&&a.st==='nom'&&!a.conf[m],q=accF.q.toLowerCase();
+ const L=accPool().map(P).filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!accF.role||p.role===accF.role)&&(!accF.nat||(accF.nat==='IN'?!fo(p):fo(p))));
+ if(!L.length)return'<div class="mut" style="padding:10px">No players match.</div>';
+ return'<table>'+L.map(p=>{const on=sel.includes(p.sr),ok=on||(can&&sel.length<accLim(m)&&accFit(m,sel.concat(p.sr)));
+  return`<tr style="${on?'background:rgba(242,183,58,.12)':''};${can&&!ok?'opacity:.45':''}"><td style="width:34px"><input type="checkbox" ${on?'checked':''} ${can&&ok?'':'disabled'} onchange="accTog(${p.sr})" aria-label="Nominate ${rvE(p.name)}"></td><td><b>${rvE(p.name)}</b><div class="mut" style="font-size:12px">${p.code} · ${p.cls}</div></td><td>${p.role}</td><td>${FL[p.country]||''} ${p.country}</td><td style="text-align:right">${fm(p.res)}</td></tr>`}).join('')+'</table>'}
+function AccView(){const a=S.acc,m=accMy(),hum=accHum(),host=!MPS.on||MPS.host;
+ if(accSel.__s!==S.seed)accSel={__s:S.seed};
+ if(m&&hum.includes(m)&&!accSel[m])accSel[m]=((a.draft&&a.draft[m])||a.noms[m]||[]).slice();
+ const mine=m&&hum.includes(m),roles=[...new Set(D.map(p=>p.role))],ready=a.st!=='nom';
+ const prog=Object.keys(TM).map(k=>{const h=hum.includes(k),n=(a.noms[k]||[]).length,st=h?(a.conf[k]?'✓ confirmed':'⏳ choosing'):(a.noms[k]?'✓ done':'AI · pending');
+  return`<span class="tag" style="padding:5px 10px;border-left:3px solid ${tcol(k)}">${k} <span class="mut">${h?'👤':'🤖'} ${ready||h?n+'/'+accLim(k)+' · ':''}${st}</span></span>`}).join(' ');
+ const sum=ready?`<div class="card" style="margin-top:10px"><h3 class="gold" style="margin:0 0 6px">Accelerated queue · ${a.ids.length} unique players</h3>
+  <div class="mut" style="margin-bottom:6px">${Object.keys(TM).map(k=>`<b style="color:${tcol(k)}">${k}</b> ${(a.noms[k]||[]).map(i=>rvE(P(i).name)).join(', ')||'–'}`).join('<br>')}</div>
+  <div class="sc" style="max-height:220px;overflow:auto"><table>${a.ids.map((id,i)=>`<tr><td>${i+1}</td><td>${rvE(P(id).name)}</td><td>${P(id).role}</td><td>${fm(P(id).res)}</td></tr>`).join('')}</table></div>
+  ${a.st==='ready'?(host?'<button class="btn" style="margin-top:10px" onclick="accStart()">▶ Start Accelerated Auction</button>':'<p class="mut">Waiting for the host to start the accelerated auction…</p>'):''}</div>`:'';
+ const ctl=ready?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+  <input id="accQ" placeholder="Search player" value="${rvE(accF.q)}" oninput="accF.q=this.value;accRefresh()" style="flex:1;min-width:140px">
+  <select onchange="accF.role=this.value;accRefresh()"><option value="">All roles</option>${roles.map(r=>`<option ${accF.role===r?'selected':''}>${r}</option>`).join('')}</select>
+  <select onchange="accF.nat=this.value;accRefresh()"><option value="">Indian + Overseas</option><option value="IN" ${accF.nat==='IN'?'selected':''}>Indian</option><option value="OS" ${accF.nat==='OS'?'selected':''}>Overseas</option></select></div>
+  <div class="card sc" style="max-height:52vh;overflow:auto"><div id="accList">${accRows()}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${mine?(a.conf[m]?'<button class="btn s" onclick="accConfirm(0)">✎ Edit nominations</button>':'<button class="btn" onclick="accConfirm(1)">Confirm nominations</button>'):''}${host?'<button class="btn s" onclick="accEarly()">Lock all nominations now</button>':''}</div>`;
+ const ol=$('#accList'),top=ol?ol.parentNode.scrollTop:0,foc=document.activeElement&&document.activeElement.id==='accQ';
+ $('#v').innerHTML=`${statBar()}<div class="card"><h2 class="gold" style="margin:0">ACCELERATED AUCTION</h2>
+  <div class="mut">${ready?'Nominations locked':'Nomination phase'} · ${mine?`You are <b style="color:${tcol(m)}">${m}</b> · <span id="accCnt">${accCount()}</span> nominated (max ${accLim(m)})`:'Spectating'}${!MPS.on?' · AI franchises nominate up to 3 each':''}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${prog}</div></div>${ctl}${sum}`;const nl=$('#accList');if(nl)nl.parentNode.scrollTop=top;if(foc&&$('#accQ')){const q=$('#accQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+</script>
+</body></html>
