@@ -998,6 +998,10 @@ button.xp.empty{cursor:pointer;font:inherit;color:inherit}button.xp.empty:hover{
 .ar-ch{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid rgba(184,245,54,.6);border-radius:10px;background:rgba(184,245,54,.08);color:var(--au);font:800 14px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .ar-ch::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g)}
 .ar-snd{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(184,245,54,.35);border-radius:10px;background:transparent;color:var(--tx);font:600 14px Barlow,system-ui,sans-serif;cursor:pointer}
+/* Skip Set (host only): sits right after the banner status chip (.ar-bc); same font-size expression as .ar-bc */
+.ar-sk{display:inline-block;margin-left:.7cqw;padding:.35cqw .9cqw;border:1px solid rgba(184,245,54,.4);border-radius:.6cqw;background:transparent;color:var(--au);font:800 max(6px,1.05cqw)/1 Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;vertical-align:baseline}
+.ar-sk:hover{border-color:var(--au);background:rgba(184,245,54,.1)}
+@media(max-width:700px){.ar-sk{font-size:max(8px,2.3cqw);padding:.7cqw 1.6cqw;margin-left:1.2cqw}}
 .ar-st{position:relative;container-type:inline-size;aspect-ratio:2.35/1;width:100%;overflow:hidden;background:radial-gradient(70% 60% at 50% 55%,rgba(184,245,54,.07),transparent 70%),#070e1a}
 .ar[data-k=once] .ar-st,.ar[data-k=twice] .ar-st{background:radial-gradient(70% 60% at 50% 55%,rgba(239,91,77,.12),transparent 70%),#120c0b}
 .ar-rail{position:absolute;left:8%;right:8%;top:3.5%;height:1.2cqw;min-height:4px;border-radius:9px;background:#0c1626;border:1px solid rgba(184,245,54,.15)}
@@ -1675,6 +1679,7 @@ function repairQueue(){if(!S||!S.q||S.shuf)return false;
  save();return true}
 function newGame(c){Object.values(LU.lu).forEach(l=>{l.xi=l.xi.filter(i=>typeof i==='string');l.sub=l.sub.filter(i=>typeof i==='string');l.conf=false;l.lost=0});saveLU();const tm={};Object.keys(TM).forEach(k=>tm[k]={purse:CAP[k],start:CAP[k],sq:[]});
  S={v:3,cs:0,unl:0,auto:true,autoH:false,shuf:1,sales:[],cfg:c,seed:Math.floor(Math.random()*2**31),q:shuffledQueue(),i:0,res:{},tm,cur:null,hist:[],log:[],paused:false,phase:'bid',round:1,manual:false,accel:false,past:S&&S.past||[]};startP();save();go('auction')}
+let skipRun=0,skipBusy=0,skipTok=null,skipPend=0;   // Skip Set: quiet-resolve flag, double-click guard, popup snapshot
 function cnt(t,f){return t.sq.filter(id=>f(P(id))).length}
 function can(tc,p,np){return!why(tc,p,np)}
 const nextP=()=>S.cur.by?S.cur.price+step(S.cur.price):S.cur.price;
@@ -1757,6 +1762,7 @@ function finish(sold){const c=S&&S.cur;if(!c||S.phase!=='bid')return false;
   S.res[c.id]={st:'sold',team:c.by,price:c.price};(S.sales||(S.sales=[])).push([c.id,c.by,c.price]);t.sq.push(c.id);t.purse-=c.price;c.st='SOLD';note('SOLD: '+nm(p)+' to '+c.by+' for '+fm(c.price));beep(660,.4);beep(880,.5)}
  else{if(c.bids.length){warn('This player has active bids. The player cannot be marked unsold.');return false}S.res[c.id]={st:'unsold'};c.st='UNSOLD';note('UNSOLD: '+nm(p));beep(160,.5)}
  S.hist.push({i:S.i,id:c.id,cs:S.cs});S.paused=false;save();
+ if(skipRun)return true;
  const o=$('#ov'),ot=$('#ovt'),id=c.id,fc=l=>l>=100?'₹'+(l/100).toFixed(2)+' CRORE':'₹'+l+' LAKH',sm='<small style="font-size:.3em;display:block;line-height:1.25">';
  const hold=ovResult(p,sold,sold?S.res[id].team:null,sold?c.price:0);
  const after=()=>{o.classList.remove('on');if(S&&S.auto&&S.cur&&S.cur.id===id&&(S.cur.st==='SOLD'||S.cur.st==='UNSOLD'))nextPlayer();else rp()},ms=S.accel?600:2600;rp();
@@ -1765,6 +1771,57 @@ function finish(sold){const c=S&&S.cur;if(!c||S.phase!=='bid')return false;
 function nextPlayer(){if(!S||S.phase!=='bid')return;const c=S.cur;if(c.st!=='SOLD'&&c.st!=='UNSOLD')return warn('This player is still being auctioned. Bidding closes automatically.');
  startP();if(S.phase==='bid'&&S.auto)startBidding();else{save();rp()}}
 function nextSet(){if(!S||S.phase!=='setdone')return warn('Finish every player in the current set first.');if(S.cs+1>S.unl)return warn('The next set is still locked.');S.cs++;startP();save();paint()}
+// ---- Skip Set (host / solo only) ----
+const skipSetRemaining=()=>S&&S.q?setIds(S.cs).filter(id=>!S.res[id]):[];
+const skipSetOk=()=>!!(S&&S.phase==='bid'&&S.cur&&!guestOnly()&&setsList()[S.cs]!=='ACC');
+function skipSetBtn(){return skipSetOk()?'<button class="ar-sk" type="button" onclick="skipSetOpen()" title="Skip the rest of this set">Skip Set</button>':''}
+let skipFlushId=0;
+function skipFailUI(on){let o=$('#skFail');if(!on){if(o)o.remove();return}
+ if(o)return;o=document.createElement('div');o.id='skFail';o.setAttribute('role','alert');
+ o.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:70;width:min(92vw,460px);padding:12px 14px;border:1px solid #ff6b6b;border-radius:12px;background:rgba(20,8,12,.97);color:#fff;font:600 14px Barlow,system-ui,sans-serif;text-align:center';
+ o.innerHTML='<div>The skip was <b>not saved</b> to the room. Guests may not see it yet, and refreshing could lose it.</div><button type="button" class="btn" style="margin-top:8px" onclick="skipRetry()">Retry saving</button>';document.body.appendChild(o)}
+// multiplayer: publish the finished skip at once (not via the 150 ms debounce). skipPend stays set until Firebase confirms the write;
+// a rejected write keeps it set and shows a Retry notice. There is no timeout that clears it.
+function skipFlush(){if(!(MPS.on&&MPS.host&&MPS.pubNow))return;const id=++skipFlushId;skipPend=1;skipFailUI(0);
+ let p;try{p=Promise.resolve(MPS.pubNow())}catch(e){p=Promise.reject(e)}
+ p.then(()=>{if(id!==skipFlushId)return;skipPend=0;skipFailUI(0);warn('Skip saved to the room.',1)},()=>{if(id!==skipFlushId)return;skipPend=1;skipFailUI(1)})}
+function skipRetry(){if(!skipPend)return skipFailUI(0);if(!(MPS.on&&MPS.host&&MPS.pubNow)){skipPend=0;skipFailUI(0);return warn('You are no longer hosting this room, so there is nothing to retry.')}skipFlush()}
+window.addEventListener('beforeunload',e=>{if(skipPend){e.preventDefault();e.returnValue=''}});
+function skipSetCancel(){skipTok=null;const m=$('#md');if(m){m.classList.remove('on');m.innerHTML=''}}
+function skipSetOpen(){if(!S||guestOnly())return warn('Only the host can skip a set.');if(skipBusy)return;
+ if(!skipSetOk())return warn('Skip Set is available only during a live set.');
+ const ids=skipSetRemaining();if(!ids.length)return warn('There are no remaining players in this set.');
+ skipTok={cs:S.cs,code:setsList()[S.cs],round:S.round};
+ const e=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])),
+  how=MPS.on?'Every remaining player in this set will be marked <b>UNSOLD</b> (they join the Accelerated Auction pool) and the auction will move to the next set. Players already sold stay sold. Any bids on the player currently on the block are discarded.'
+  :'Every remaining player will be auctioned instantly by the AI franchises under the normal squad, overseas and purse rules (your franchise passes). Anyone no franchise can buy is marked <b>UNSOLD</b>, then the auction moves to the next set. Players already sold stay sold.';
+ $('#md').innerHTML=`<div class="card"><h3>Skip set ${e(skipTok.code)}?</h3><p style="margin:6px 0"><b class="gold">${ids.length}</b> remaining player${ids.length==1?'':'s'} in this set:</p><div style="max-height:38vh;overflow:auto;margin:8px 0;padding:8px 10px;border:1px solid rgba(184,245,54,.2);border-radius:10px">${ids.map(id=>`<div>${e(nm(P(id)))}</div>`).join('')}</div><p class="mut" style="font-size:14px">${how}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="skCf" onclick="skipSetConfirm()">Confirm Skip</button><button class="btn s" onclick="skipSetCancel()">Cancel</button></div></div>`;
+ $('#md').classList.add('on')}
+function skipSetConfirm(){if(skipBusy)return;if(!S||guestOnly())return warn('Only the host can skip a set.');
+ const t=skipTok,b=$('#skCf');if(b)b.disabled=true;
+ if(!t||S.phase!=='bid'||S.cs!==t.cs||S.round!==t.round||setsList()[S.cs]!==t.code){skipSetCancel();return warn('The auction has moved on, so Skip Set was not applied.')}
+ skipBusy=1;skipTok=null;skipSetCancel();vHush();ovHide();const ov=$('#ov');if(ov)ov.classList.remove('on');
+ try{const ids=skipSetRemaining();if(!ids.length)return warn('There are no remaining players in this set.');
+  const code=setsList()[S.cs];let sold=0,un=0;
+  if(MPS.on){   // multiplayer: unsold, then the existing progression; Accelerated pool (accPool) is derived from unsold results
+   ids.forEach(id=>{if(S.res[id])return;S.res[id]={st:'unsold'};S.hist.push({i:S.q.indexOf(id),id,cs:S.cs});un++});
+   S.cur=null;S.paused=false;note('Set '+code+' skipped by host: '+un+' unsold')}
+  else{         // solo: each player goes through the existing AI engine (same path as the Pass button)
+   skipRun=1;
+   try{for(const id of ids){if(S.res[id])continue;let c=S.cur;
+     if(!(c&&c.id===id&&c.st!=='SOLD'&&c.st!=='UNSOLD')){c=S.cur=mkCur(id);S.i=S.q.indexOf(id)}
+     S.phase='bid';S.paused=false;if(c.st!=='LIVE'){c.st='LIVE';resetClock(c)}if(!c.ai)initAI(c);
+     c.passed=true;c.bg=true;delete c.ai[S.cfg.team];
+     if(autoResolve(c)!==true&&!S.res[id]){c.by=null;c.bids=[];c.price=P(id).res;if(finish(false)!==true&&!S.res[id]){S.res[id]={st:'unsold'};c.st='UNSOLD';S.hist.push({i:S.i,id,cs:S.cs})}}
+     S.res[id]&&S.res[id].st==='sold'?sold++:un++}}
+   finally{skipRun=0}
+   note('Set '+code+' skipped: '+sold+' sold, '+un+' unsold')}
+  startP();                                   // set is now complete: existing completion logic (FA2 nominations / done / setdone)
+  if(S.phase==='setdone')nextSet();           // existing progression to the next normal set
+  else{save();paint()}
+  skipFlush();
+  warn('Set '+code+' skipped: '+(MPS.on?un+' marked unsold. Saving to the room…':sold+' sold, '+un+' unsold.'),1)}
+ finally{skipRun=0;skipBusy=0}}
 function undo(){if(!S||!S.hist.length)return warn('Nothing to undo.');const c=S.cur;if(c&&c.bids.length&&(c.st==='LIVE'||c.st==='PAUSED'))return warn('Resolve the current player before undoing.');
  const h=S.hist[S.hist.length-1];if(h.cs!==S.cs)return warn('Undo only works inside the current set. Earlier sets are locked.');
  S.hist.pop();const r=S.res[h.id];if(r&&r.st==='sold'){const t=S.tm[r.team];t.sq=t.sq.filter(x=>x!==h.id);t.purse+=r.price}delete S.res[h.id];if(S.sales)S.sales=S.sales.filter(x=>x[0]!==h.id);S.unl=Math.min(S.unl,S.cs);S.cur=mkCur(h.id);S.i=S.q.indexOf(h.id);S.phase='bid';S.paused=false;note('Undid last result');save();paint()}
@@ -1780,7 +1837,7 @@ let lt=0;function loop(){if(!S||S.phase!=='bid'||(MPS.on&&!MPS.host))return;cons
  const e2=$('#tmr2');if(e2&&view==='auction')e2.textContent=c.t.toFixed(1)+'s';
  const e=$('#tmr');if(e&&view==='auction'){e.textContent=c.t.toFixed(1)+'s';e.style.color=c.t<3?'var(--bad)':''}}
 setInterval(loop,250);
-function beep(f,d){try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function beep(f,d){if(skipRun)return;try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
 function round2(){if(!S||S.phase!=='done')return warn('The unsold round opens only after every set has been completed.');const u=S.q.filter(id=>S.res[id]&&S.res[id].st==='unsold');if(!u.length)return;u.forEach(id=>delete S.res[id]);S.q=u;S.i=0;S.cs=0;S.unl=0;S.hist=[];S.round++;startP();note('Round '+S.round+': '+u.length+' unsold players re-offered');save();go('auction')}
 // ---------- auctioneer voice (optional; only reads auction state, never changes it) ----------
 let voiceOn=false,vKind='',vQ=[],vTok=0,vTimer=0,vLot=null,vUtt=null;
@@ -1854,7 +1911,7 @@ function vSold(id,next,ms){const r=S.res[id];if(!voiceOn||!synth||view!=='auctio
 function toggleVoice(){if(!synth)return warn('Voice announcements are not supported by this browser.');
  voiceOn=!voiceOn;if(!voiceOn)vHush();paint()}
 const vBidCore=bid;bid=function(tc,quiet){const ok=vBidCore(tc,quiet);if(ok===true)try{vBid(S.cur)}catch(e){}return ok};
-const vFinishCore=finish;finish=function(sold){const id=S&&S.cur&&S.cur.id,ok=vFinishCore(sold);if(ok===true)try{vResult(id)}catch(e){}return ok};
+const vFinishCore=finish;finish=function(sold){const id=S&&S.cur&&S.cur.id,ok=vFinishCore(sold);if(ok===true&&!skipRun)try{vResult(id)}catch(e){}return ok};
 const vNextCore=nextPlayer;nextPlayer=function(){if(!vHeld)return vNextCore()};
 const vSkipCore=skipPass;skipPass=function(){if(S&&S.cur&&S.cur.st==='LIVE'&&vCl&&vCl.c===S.cur&&vCl.late&&rem(S.cur)<=0)return warn('Bidding has closed for this player.');return vSkipCore()};
 const vPaintCore=paint;paint=function(){vPaintCore();try{vSync()}catch(e){}};
@@ -2080,7 +2137,7 @@ function laArena(c,by,np,res){try{const p=P(c.id),me=S.cfg.team,ids=setIds(S.cs)
  const pill=c.st==='SOLD'&&by?`<div class="ar-pill">SOLD TO ${by} — ${fm(c.price)}<small>${nm(p)}</small></div>`:c.st==='UNSOLD'?`<div class="ar-pill un">UNSOLD<small>${nm(p)}</small></div>`:(b.k==='once'||b.k==='twice')?`<div class="ar-pill" id="arpl">${b.chip}</div>`:'';
  return`<section class="ar" data-k="${c.st==='SOLD'?'sold':b.k}" aria-label="Auction arena"><div class="ar-hd"><span class="ar-ch">SET ${p.set} · ${p.code} (${ids.indexOf(c.id)+1}/${ids.length})</span><button class="ar-snd" onclick="toggleVoice()">${voiceOn?'🔊 Sound on':'🔇 Sound off'}</button></div>
  <div class="ar-st"><div class="ar-rail"></div><svg class="ar-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c65a" stop-opacity=".02"/><stop offset="1" stop-color="#f1c65a" stop-opacity=".38"/></linearGradient><linearGradient id="ara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c65a" stop-opacity=".02"/><stop offset="1" stop-color="#f1c65a" stop-opacity=".26"/></linearGradient></defs>${cones}</svg>
- <div class="ar-ban"><span class="ar-tm" id="arsec"></span><span class="ar-bc" id="arch" data-d="${b.d}">${b.chip}</span><div class="ar-bm"><div><div class="ar-bn">${nm(p)}</div><div class="ar-bs">${p.role} · ${p.country} · ${fo(p)?'Overseas':'Indian'} · Base ${fm(p.res)}</div></div><div class="ar-br">${right}</div></div><div class="ar-pg"><i id="arpg" style="width:${laPct(c).toFixed(1)}%"></i></div></div>
+ <div class="ar-ban"><span class="ar-tm" id="arsec"></span><span class="ar-bc" id="arch" data-d="${b.d}">${b.chip}</span>${skipSetBtn()}<div class="ar-bm"><div><div class="ar-bn">${nm(p)}</div><div class="ar-bs">${p.role} · ${p.country} · ${fo(p)?'Overseas':'Indian'} · Base ${fm(p.res)}</div></div><div class="ar-br">${right}</div></div><div class="ar-pg"><i id="arpg" style="width:${laPct(c).toFixed(1)}%"></i></div></div>
  <div class="ar-pod">${AR_GV}</div>${pill}${seats}</div>
  <div class="ar-sp">${strip}</div></section>`}catch(e){return''}}
 // read-only DOM refresh of the banner chip, bar and stage tint between renders (same pattern as the existing laFx)
@@ -2552,7 +2609,7 @@ async function claimSeat(){const order=[...Array(MP_MAX_PLAYERS).keys()];if(mySe
   try{await connect();const s=await db.ref('rooms/'+code+'/meta').once('value');if(!s.exists())return warn('Room '+code+' was not found. Check the code and try again.');
    R=db.ref('rooms/'+code);mySeat=await claimSeat();if(mySeat<0){R=null;return warn('Room '+code+' is full ('+MP_MAX_PLAYERS+' players).')}enter(code,false)}
   catch(e){R=null;warn(errMsg(e))}finally{busy=0}}
- function enter(code,isHost,back){if(!back)save();vHush();S=null;LU.lu={};ft={};MPS.on=1;MPS.host=isHost?1:0;MPS.room=code;MPS.pub=pub;MPS.send=send;first=true;applied=-1;liveC=null;lastKey='';joinedAt=(back&&back.joined)||now();seenMe=0;shownMy=undefined;MPS.keepLU=keepLU;
+ function enter(code,isHost,back){if(!back)save();vHush();S=null;LU.lu={};ft={};MPS.on=1;MPS.host=isHost?1:0;MPS.room=code;MPS.pub=pub;MPS.pubNow=pubNow;MPS.send=send;first=true;applied=-1;liveC=null;lastKey='';joinedAt=(back&&back.joined)||now();seenMe=0;shownMy=undefined;MPS.keepLU=keepLU;
   presence();
   sub(R.child('members'),'value',s=>{members=s.val()||{};if(members[uid])seenMe=1;else if(seenMe){seenMe=0;presence()}chip();drawCard()});
   sub(R.child('meta'),'value',s=>{if(!s.exists()&&MPS.on){const c=MPS.room;leave();panel('Room '+c+' has expired or no longer exists.')}});
@@ -2568,7 +2625,7 @@ async function claimSeat(){const order=[...Array(MP_MAX_PLAYERS).keys()];if(mySe
   await setMember();remember();
   if(want){const t=R.child('teams/'+want);t.transaction(c=>c?(c===uid?c:undefined):uid).then(r=>{if(r.committed)t.onDisconnect().remove()}).catch(()=>{})}}catch(e){}}
  async function leave(){if(!MPS.on)return;forget();const wasH=MPS.host,r=R,seat=mySeat;subs.forEach(f=>f());subs=[];iv.forEach(clearInterval);iv=[];if(cmdRef){cmdRef.off();cmdRef=null}
-  const t=myTeam();MPS.on=0;MPS.host=0;MPS.room='';MPS.pub=null;want=null;mySeat=-1;
+  const t=myTeam();MPS.on=0;MPS.host=0;MPS.room='';MPS.pub=null;MPS.pubNow=null;want=null;mySeat=-1;
   try{r.child('members/'+uid).onDisconnect().cancel();if(seat>=0)r.child('seats/'+seat).onDisconnect().cancel();
    if(t){r.child('teams/'+t).onDisconnect().cancel();await r.child('teams/'+t).remove()}
    await r.child('members/'+uid).remove();if(seat>=0)await r.child('seats/'+seat).remove();if(wasH)await r.child('host').remove();
@@ -2668,8 +2725,12 @@ async function claimSeat(){const order=[...Array(MP_MAX_PLAYERS).keys()];if(mySe
  function bigKey(){const c=S.cur;return[S.phase,S.cs,S.round,S.unl,c&&c.id,c&&(c.st==='SOLD'||c.st==='UNSOLD'),Object.keys(S.res).length,S.mp.hum.join(),Object.values(S.mp.own).join(),S.cfg.allAI,S.manual,S.accel,S.auto,S.acc?[JSON.stringify(S.acc.draft),S.acc.st,Object.keys(S.acc.conf).join(),Object.values(S.acc.noms).map(a=>a.join('.')).join(';')].join('/'):''].join('|')}
  const liveObj=()=>({base:seq,json:JSON.stringify({cur:curOut(S.cur),paused:S.paused,phase:S.phase,log:S.log.slice(0,12)},REP)});
  function pub(){if(pubT)return;pubT=setTimeout(()=>{pubT=0;publish()},150)}
- function publish(){if(!MPS.on||!MPS.host||!S||!R)return;S.mp=S.mp||{hum:[],own:{}};S.mp.room=MPS.room;
-  try{const k=bigKey();if(k!==lastKey){lastKey=k;seq++;R.update({state:{seq,json:JSON.stringify(Object.assign({},S,{cur:curOut(S.cur)}),REP)},live:liveObj()}).catch(()=>{})}else R.child('live').set(liveObj()).catch(()=>{})}catch(e){}}
+ function publish(force){const F=force===true;if(!MPS.on||!MPS.host||!S||!R)return F?Promise.reject(new Error('Not connected to the room')):undefined;S.mp=S.mp||{hum:[],own:{}};S.mp.room=MPS.room;
+  try{const k=bigKey();if(k!==lastKey||F){lastKey=k;seq++;const w=R.update({state:{seq,json:JSON.stringify(Object.assign({},S,{cur:curOut(S.cur)}),REP)},live:liveObj()});
+    // ordinary publishes ignore write errors as before; the forced (Skip Set) publish returns the real write promise, rejection included
+    return F?Promise.resolve(w).catch(e=>{if(lastKey===k)lastKey='';throw e}):w.catch(()=>{})}else return R.child('live').set(liveObj()).catch(()=>{})}catch(e){if(F)return Promise.reject(e)}}
+ // immediate full-state publish (cancels the pending debounce); returns the real write promise (rejects if Firebase rejects). Used by Skip Set only.
+ function pubNow(){clearTimeout(pubT);pubT=0;return publish(true)}
  // ---------- client side ----------
  function fixCur(c){if(!c)return;if(c.st==='LIVE'&&c.dl)c.dl-=off;const mt=myTeam();c.passed=!!(mt&&c.pt&&c.pt[mt]);c.t=c.st==='LIVE'?Math.max(0,rem(c)/1000):S.cfg.timer;delete c.ai}
  let popT=0;
