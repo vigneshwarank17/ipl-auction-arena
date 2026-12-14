@@ -2333,7 +2333,6 @@ function Home(){const st=S?stats():{sold:[],un:[],spend:0,rem:D.length},nT=Objec
 
  <section class="hp-sec hp-start" id="hp-start">
   <div class="hp-sh"><h2 class="hp-h2" id="setup">Auction settings</h2><p>${room?'Hosts: take your franchise in the room above, set the countdown here, then start the auction.':'Set the countdown for each player, then start the auction. Your franchise is the one picked at the top.'}</p></div>
-  ${S?`<div class="hp-saved"><h3 class="hp-h3">Your saved auction</h3><div class="grid g4">${[['Players sold',st.sold.length],['Unsold',st.un.length],['Remaining',st.rem],['Total spent',fm(st.spend)]].map(a=>`<div class="card"><div class="big">${a[1]}</div><div class="mut">${a[0]}</div></div>`).join('')}</div>${cont?'<div class="hp-btns">'+cont+'</div>':''}</div>`:''}
   <div class="hp-setup"><div class="card">
   <div hidden aria-hidden="true"><div class="hp-picks" role="group" aria-label="Pick your franchise">${Object.keys(TM).map(k=>`<button type="button" class="hp-pk" data-k="${k}" aria-pressed="false" title="${TM[k][0]}" onclick="hpPick('${k}')">${tlogo(k,34)}<span>${k}</span></button>`).join('')}</div>
   <div class="grid g4">
