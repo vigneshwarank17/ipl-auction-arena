@@ -1852,6 +1852,16 @@ main:has(.sd){padding-top:6px;padding-bottom:8px}
 .sd .sd-floor .sd-c.lead{box-shadow:0 0 0 2px #ffd980,0 0 22px rgba(255,210,100,.8),inset 0 0 18px rgba(255,210,100,.28)}
 @media(max-width:1100px){.sd .sd-floor{--mid:calc(50% + 70px)}}
 @media(max-width:700px){.sd .sd-floor{--ph:52px}.sd-ray{height:48px;margin-top:-24px}.sd .sd-floor .sd-bp{font-size:14px}.sd .sd-floor .sd-ld{font-size:13px;top:calc(var(--mid) + var(--ph) / 2 + 36px)}}
+/* phones only: ten compact seats on an oval around the gavel table */
+@media(max-width:700px){
+.sd .sd-floor .sd-cards .sd-c{width:70px;gap:0;padding:2px;left:calc(50% + (50% - 37px) * var(--sx));top:calc(var(--mid) + (50% - 94px) * var(--sy))}
+.sd .sd-floor .sd-cards .sd-c.l.s0{--sx:-0.309;--sy:-0.951}.sd .sd-floor .sd-cards .sd-c.l.s1{--sx:-0.809;--sy:-0.588}.sd .sd-floor .sd-cards .sd-c.l.s2{--sx:-0.951;--sy:0}.sd .sd-floor .sd-cards .sd-c.l.s3{--sx:-0.809;--sy:0.588}.sd .sd-floor .sd-cards .sd-c.l.s4{--sx:-0.309;--sy:0.951}.sd .sd-floor .sd-cards .sd-c.r.s0{--sx:0.309;--sy:-0.951}.sd .sd-floor .sd-cards .sd-c.r.s1{--sx:0.809;--sy:-0.588}.sd .sd-floor .sd-cards .sd-c.r.s2{--sx:0.951;--sy:0}.sd .sd-floor .sd-cards .sd-c.r.s3{--sx:0.809;--sy:0.588}.sd .sd-floor .sd-cards .sd-c.r.s4{--sx:0.309;--sy:0.951}
+.sd .sd-floor .sd-ch{font-size:13px;line-height:1.15;gap:3px}.sd .sd-floor .sd-ch .sd-lg{width:16px;height:16px}
+.sd .sd-floor .sd-c .sd-pu{font-size:12px;line-height:1.15}.sd .sd-floor .sd-c .sd-pb{height:2px}
+.sd .sd-floor .sd-c .sd-ms{font-size:8.5px;line-height:1.1;padding-top:1px;gap:2px}
+.sd .sd-floor .sd-c .sd-cb{font-size:10px;padding:0 3px;top:-7px;left:-4px}.sd .sd-floor .sd-c [class*=you]{font-size:8px}
+.sd .sd-floor .sd-ring{left:37px;right:37px;top:166px;bottom:26px}
+.sd-ray{height:36px;margin-top:-18px}}
 </style>
 
 
