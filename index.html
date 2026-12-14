@@ -1783,6 +1783,14 @@ body:has(.sd-fx) #wn{bottom:calc(var(--sdh,110px) + 14px)}
  .sd-fh .btn{font-size:13px}
 }
 </style>
+<style id="sxcss">
+.sx-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start;margin-top:10px}
+.sx h3{margin:0 0 8px}.sx h3 small{font-size:13px;opacity:.7}.sx ol{list-style:none;margin:0;padding:0}
+.sx li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(143,160,200,.2)}
+.sx li>span{min-width:0}.sx li>span+span{text-align:right;flex:none;max-width:55%}.sx li small{display:block;font-size:12px;opacity:.75}
+.sx .ok{color:var(--ok)}.sx .no{color:#ff8a7a}
+</style>
 <style id="u5css">
 /* ===== Update 5: round-table Stadium floor + player ID card. Scoped to .sd ===== */
 main:has(.sd){padding-top:6px;padding-bottom:8px}
@@ -1862,6 +1870,53 @@ main:has(.sd){padding-top:6px;padding-bottom:8px}
 .sd .sd-floor .sd-c .sd-cb{font-size:10px;padding:0 3px;top:-7px;left:-4px}.sd .sd-floor .sd-c [class*=you]{font-size:8px}
 .sd .sd-floor .sd-ring{left:37px;right:37px;top:166px;bottom:26px}
 .sd-ray{height:36px;margin-top:-18px}}
+</style>
+<style id="u6css">
+/* ===== Update 6: Classic auction layout. Everything is scoped to .la-wrap, which Stadium never renders ===== */
+.la-wrap>.ar{display:contents}
+.la-wrap>.ar>.ar-hd,.la-wrap>.ar>.ar-sp{grid-column:1/-1;width:100%;max-width:1060px;justify-self:center;box-sizing:border-box;border:1px solid rgba(184,245,54,.22);border-radius:14px;background:#0a1424}
+.la-wrap>.ar>.ar-hd{order:-3;padding:8px 10px}.la-wrap>.la{order:-2}.la-wrap>.ar>.ar-sp{order:-1}
+.la-wrap .la .la-top{display:flex!important;justify-content:center}
+.la-wrap .la .la-rt{display:flex!important;justify-content:center;align-items:center;gap:16px}
+.la-wrap .la .la-rt .dsp{font-size:34px}.la-wrap .la .la-lgi{width:52px}
+.la-wrap .la .ann{display:block!important;margin:0}
+.la-wrap .la .la-bg>*{display:block!important}.la-wrap .la .la-bg>.la-ctl{display:flex!important}
+.la-wrap .la-who{font:800 18px Barlow,sans-serif;color:#eef2ff;text-align:center}.la-wrap .la-who b{color:#b8f536}
+.la-wrap .la .la-spot,.la-wrap .la .la-amtw{order:0}
+.la-wrap .la .la-bid{display:flex;flex-direction:column;gap:8px;min-width:0}
+.la-wrap .la .la-bid>.la-ctl{order:0}
+@media(min-width:900px){.la-wrap>.la{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;max-width:1060px;justify-self:center;align-items:start}
+.la-wrap .la .la-spot{grid-area:auto;grid-column:1;padding:10px 14px}.la-wrap .la .la-bid{grid-area:auto;grid-column:2}
+.la-wrap .la .la-amtw{padding:8px}.la-wrap .la .la-amt{font-size:46px}.la-wrap .la .la-ctl .btn{min-height:40px}}
+@media(max-width:899px){.la-wrap>.la{display:flex;flex-direction:column;gap:8px}.la-wrap .la .la-spot{order:-1;padding:8px 10px}.la-wrap .la .la-med{width:68px;height:68px}.la-wrap .la .la-st{margin:0}.la-wrap .la .la-base{padding:6px 12px}}
+/* amount and timer side by side to keep the panel short */
+.la-wrap .la .la-bid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.la-wrap .la .la-bid>*{grid-column:1/-1;grid-row:auto}.la-wrap .la .la-bid>.la-amtw{grid-column:1}.la-wrap .la .la-bid>.la-rt{grid-column:2;flex-direction:column;gap:6px}
+.la-wrap .la .la-rt .la-clk{width:84px;height:84px}.la-wrap .la .la-rt .dsp{font-size:24px}.la-wrap .la .la-lgi{width:40px}
+.la-wrap .la .la-bid.la-bg{display:flex}
+.la-wrap .la .ann{font-size:14px;padding:6px 10px}
+/* short laptop screens: keep the franchise board above the bidding dock */
+@media(min-width:900px){.la-wrap .sd-swr,.sd-swr+.la-wrap{margin-top:0}
+.la-wrap .la .la-med{width:72px;height:72px}.la-wrap .la .la-spot{gap:6px}.la-wrap .la .la-st>div{padding:3px 10px}.la-wrap .la .la-base{padding:4px 12px}.la-wrap .la .la-base b{font-size:24px}.la-wrap .la .la-name{font-size:30px}
+.la-wrap .la .la-bid{gap:5px;padding:8px}.la-wrap .la .la-amt{font-size:38px;line-height:1}.la-wrap .la .la-amtw{padding:4px;gap:0}.la-wrap .la .la-who{font-size:15px}.la-wrap .la .la-top{min-height:0;margin:0}.la-wrap .la .la-ctl{padding:4px}.la-wrap .la .la-ctl .btn{min-height:36px}
+.la-wrap .la .la-rt .la-clk{width:70px;height:70px}.la-wrap .la .la-rt .dsp{font-size:21px}.la-wrap .la .la-lgi{width:32px}.la-wrap>.ar>.ar-hd{padding:4px 10px}.la-wrap>.ar>.ar-sp{padding:8px}}
+.la-wrap .la .la-med>span,.la-wrap .la .la-med>span *{font-size:24px!important}
+.la-wrap .la .la-rt .la-clk .dsp{font-size:19px!important}
+/* one combined player + bidding card */
+.la-wrap>div.la{gap:0;padding:0;border:1px solid rgba(241,198,90,.45);border-radius:16px;background:linear-gradient(160deg,#14224f,#0a1230);overflow:hidden;width:100%;max-width:1060px;justify-self:center;box-sizing:border-box}
+.la-wrap>.la>.la-spot,.la-wrap>.la>.la-bid,.la-wrap .la .la-bid>.la-amtw,.la-wrap .la .la-bid>.la-ctl{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin:0;min-width:0}
+.la-wrap .la .la-ctl .btn[onclick*="nextPlayer"]{display:block}
+.la-wrap .la .la-ctl{padding:0}
+@media(min-width:900px){.la-wrap>div.la{align-items:stretch}.la-wrap>.la>.la-spot{align-self:center}.la-wrap>.la>.la-bid{border-left:1px solid rgba(241,198,90,.3)!important;align-content:center}
+.la-wrap .la .la-ctl{flex-wrap:nowrap;gap:6px}.la-wrap .la .la-ctl .btn{flex:1 1 auto;min-width:0;padding:0 6px;font-size:14px;white-space:nowrap}}
+@media(max-width:899px){.la-wrap>.la>.la-spot{padding:10px 12px;gap:6px}.la-wrap>.la>.la-bid{padding:8px 12px 12px;gap:6px;border-top:1px solid rgba(241,198,90,.3)!important}
+.la-wrap .la .la-med{width:56px;height:56px}.la-wrap .la .la-name{font-size:26px;line-height:1.05}.la-wrap .la .la-st>div{padding:3px 8px}.la-wrap .la .la-st b{font-size:14px;line-height:1.2}.la-wrap .la .la-base{padding:3px 12px}.la-wrap .la .la-base b{font-size:22px}
+.la-wrap .la .la-amtw{padding:0;gap:0}.la-wrap .la .la-amt{font-size:48px;line-height:1}.la-wrap .la .la-lab,.la-wrap .la .la-next{font-size:14px}.la-wrap .la .la-who{font-size:17px}
+.la-wrap .la .la-rt .la-clk{width:76px;height:76px}.la-wrap .la .la-lgi{width:34px}
+.la-wrap .la .la-ctl{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.la-wrap .la .la-ctl .btn{min-height:42px;min-width:0;font-size:15px}}
+@media(max-width:899px) and (max-height:820px){.la-wrap .la .la-sp-top{display:none}.la-wrap>.la>.la-spot{padding:8px 12px;gap:4px}.la-wrap>.la>.la-bid{padding:4px 12px 8px;gap:3px}.la-wrap .la .la-med{width:48px;height:48px}.la-wrap .la .la-amt{font-size:42px}.la-wrap .la .la-rt .la-clk{width:66px;height:66px}.la-wrap .la .la-ctl .btn{min-height:38px}.la-wrap .la .ann{padding:4px 10px}}
+.la-wrap .la #tmr{font-size:18px!important}
+.la-wrap .la .la-med .la-flag{width:20px!important;height:20px!important;min-width:0!important;font-size:13px!important;line-height:20px;right:-4px!important;bottom:-4px!important}
 </style>
 
 
@@ -2014,8 +2069,15 @@ function finish(sold){const c=S&&S.cur;if(!c||S.phase!=='bid')return false;
 function nextPlayer(){if(!S||S.phase!=='bid')return;const c=S.cur;if(c.st!=='SOLD'&&c.st!=='UNSOLD')return warn('This player is still being auctioned. Bidding closes automatically.');
  startP();if(S.phase==='bid'&&S.auto)startBidding();else{save();rp()}}
 function nextSet(){if(!S||S.phase!=='setdone')return warn('Finish every player in the current set first.');if(S.cs+1>S.unl)return warn('The next set is still locked.');S.cs++;startP();save();paint()}
+// ---- Set completion lists (read only) ----
+const roleTxt=r=>r.charAt(0)+r.slice(1).toLowerCase();
+function setList(ids,next){return ids.map((id,i)=>{const p=P(id),r=!next&&S.res[id],sold=r&&r.st==='sold';
+ return`<li><span><b>${next?i+1+'. ':''}${nm(p)}</b><small>${roleTxt(p.role)}${next?' · '+p.country:''}</small></span><span>${next?`<b>${fm(p.res)}</b><small>Base price</small>`:sold?`<b class="ok">SOLD ${fm(r.price)}</b><small style="color:${tcol(r.team)}">${r.team} · ${TM[r.team][0]}</small>`:`<b class="no">${r?'UNSOLD':'—'}</b>`}</span></li>`}).join('')}
+function setSection(title,ids,next){return`<section class="card sx" aria-label="${title}"><h3>${title} <small>${ids.length} players</small></h3><ol>${setList(ids,next)}</ol></section>`}
+// index of the set previewed on the completion screen, or -1
+const nextIdx=()=>S&&S.phase==='setdone'&&S.cs+1<setsList().length&&S.cs+1<=S.unl?S.cs+1:-1;
 // ---- Skip Set (host / solo only) ----
-const skipSetRemaining=()=>S&&S.q?setIds(S.cs).filter(id=>!S.res[id]):[];
+const skipSetRemaining=()=>S&&S.q?setIds(nextIdx()<0?S.cs:nextIdx()).filter(id=>!S.res[id]):[];
 const skipSetOk=()=>!!(S&&S.phase==='bid'&&S.cur&&!guestOnly()&&setsList()[S.cs]!=='ACC');
 function skipSetBtn(){return skipSetOk()?'<button class="ar-sk" type="button" onclick="skipSetOpen()" title="Skip the rest of this set">Skip Set</button>':''}
 let skipFlushId=0;
@@ -2032,19 +2094,22 @@ function skipRetry(){if(!skipPend)return skipFailUI(0);if(!(MPS.on&&MPS.host&&MP
 window.addEventListener('beforeunload',e=>{if(skipPend){e.preventDefault();e.returnValue=''}});
 function skipSetCancel(){skipTok=null;const m=$('#md');if(m){m.classList.remove('on');m.innerHTML=''}}
 function skipSetOpen(){if(!S||guestOnly())return warn('Only the host can skip a set.');if(skipBusy)return;
- if(!skipSetOk())return warn('Skip Set is available only during a live set.');
+ const n=nextIdx(),up=n>=0&&setsList()[n]!=='ACC';
+  if(!up&&!skipSetOk())return warn('Skip Set is available only during a live set.');
  const ids=skipSetRemaining();if(!ids.length)return warn('There are no remaining players in this set.');
- skipTok={cs:S.cs,code:setsList()[S.cs],round:S.round};
+ skipTok={cs:up?n:S.cs,code:setsList()[up?n:S.cs],round:S.round,up};
  const e=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])),
-  how=MPS.on?'Every remaining player in this set will be marked <b>UNSOLD</b> (they join the Accelerated Auction pool) and the auction will move to the next set. Players already sold stay sold. Any bids on the player currently on the block are discarded.'
+  how=MPS.on?'Every remaining player in this set will be marked <b>UNSOLD</b> (they join the Accelerated Auction pool) and the auction will move on. Players already sold stay sold. Any bids on the player currently on the block are discarded.'
   :'Every remaining player will be auctioned instantly by the AI franchises under the normal squad, overseas and purse rules (your franchise passes). Anyone no franchise can buy is marked <b>UNSOLD</b>, then the auction moves to the next set. Players already sold stay sold.';
- $('#md').innerHTML=`<div class="card"><h3>Skip set ${e(skipTok.code)}?</h3><p style="margin:6px 0"><b class="gold">${ids.length}</b> remaining player${ids.length==1?'':'s'} in this set:</p><div style="max-height:38vh;overflow:auto;margin:8px 0;padding:8px 10px;border:1px solid rgba(184,245,54,.2);border-radius:10px">${ids.map(id=>`<div>${e(nm(P(id)))}</div>`).join('')}</div><p class="mut" style="font-size:14px">${how}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="skCf" onclick="skipSetConfirm()">Confirm Skip</button><button class="btn s" onclick="skipSetCancel()">Cancel</button></div></div>`;
+ $('#md').innerHTML=`<div class="card"><h3>Skip ${up?'upcoming ':''}set ${e(skipTok.code)}${up?` (Set ${n+1} of ${setsList().length})`:''}?</h3><p style="margin:6px 0"><b class="gold">${ids.length}</b> remaining player${ids.length==1?'':'s'} in this set:</p><div style="max-height:38vh;overflow:auto;margin:8px 0;padding:8px 10px;border:1px solid rgba(184,245,54,.2);border-radius:10px">${ids.map(id=>`<div>${e(nm(P(id)))} <span class="mut" style="font-size:12px">${roleTxt(P(id).role)} · ${e(P(id).country)} · ${fm(P(id).res)}</span></div>`).join('')}</div><p class="mut" style="font-size:14px">${how}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="skCf" onclick="skipSetConfirm()">Confirm Skip</button><button class="btn s" onclick="skipSetCancel()">Cancel</button></div></div>`;
  $('#md').classList.add('on')}
 function skipSetConfirm(){if(skipBusy)return;if(!S||guestOnly())return warn('Only the host can skip a set.');
  const t=skipTok,b=$('#skCf');if(b)b.disabled=true;
- if(!t||S.phase!=='bid'||S.cs!==t.cs||S.round!==t.round||setsList()[S.cs]!==t.code){skipSetCancel();return warn('The auction has moved on, so Skip Set was not applied.')}
+ const at=t&&t.up?nextIdx():S.cs;
+  if(!t||S.phase!==(t.up?'setdone':'bid')||at!==t.cs||S.round!==t.round||setsList()[t.cs]!==t.code){skipSetCancel();return warn('The auction has moved on, so Skip Set was not applied.')}
  skipBusy=1;skipTok=null;skipSetCancel();vHush();ovHide();const ov=$('#ov');if(ov)ov.classList.remove('on');
- try{const ids=skipSetRemaining();if(!ids.length)return warn('There are no remaining players in this set.');
+ try{if(t.up){const first=skipSetRemaining()[0];if(first===undefined)return warn('There are no remaining players in this set.');S.cs=t.cs;S.phase='bid';S.cur=mkCur(first);S.i=S.q.indexOf(first)}
+   const ids=skipSetRemaining();if(!ids.length)return warn('There are no remaining players in this set.');
   const code=setsList()[S.cs];let sold=0,un=0;
   if(MPS.on){   // multiplayer: unsold, then the existing progression; Accelerated pool (accPool) is derived from unsold results
    ids.forEach(id=>{if(S.res[id])return;S.res[id]={st:'unsold'};S.hist.push({i:S.q.indexOf(id),id,cs:S.cs});un++});
@@ -2060,7 +2125,7 @@ function skipSetConfirm(){if(skipBusy)return;if(!S||guestOnly())return warn('Onl
    finally{skipRun=0}
    note('Set '+code+' skipped: '+sold+' sold, '+un+' unsold')}
   startP();                                   // set is now complete: existing completion logic (FA2 nominations / done / setdone)
-  if(S.phase==='setdone')nextSet();           // existing progression to the next normal set
+  if(S.phase==='setdone'&&!t.up)nextSet();    // skipped from the completion screen: stay, to show the results and the next preview
   else{save();paint()}
   skipFlush();
   warn('Set '+code+' skipped: '+(MPS.on?un+' marked unsold. Saving to the room…':sold+' sold, '+un+' unsold.'),1)}
@@ -2282,7 +2347,7 @@ function Home(){const st=S?stats():{sold:[],un:[],spend:0,rem:D.length},nT=Objec
   <div class="grid g4" style="grid-template-columns:minmax(0,260px)"><div><label>Countdown (seconds)<input id="c_t" type="number" value="8"></label></div></div>
  <p class="mut">Every franchise starts with its retained squad and remaining purse. Player order is shuffled inside each set when you start.</p>
  <button class="btn" onclick="start()">Start auction</button> ${S?'<button class="btn s" onclick="S=null;localStorage.removeItem(\'ipl27\');paint()">Discard saved auction</button>':''}</div></div>
- ${S&&S.past.length?`<h3 class="hp-h3" style="margin-top:26px">Auction history</h3><div class="card">${S.past.map(a=>`<div>${a}</div>`).join('')}</div>`:''}</section>
+ </section>
 
  <section class="hp-sec" id="hp-how"><div class="hp-sh"><h2>How to play</h2></div>
   <ol class="hp-steps">${steps.map((s,i)=>`<li class="hp-step"><span class="hp-n" aria-hidden="true">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join('')}</ol></section>
@@ -2368,21 +2433,12 @@ function arStatus(k,c,p,np){const live=c.st==='LIVE'||c.st==='PAUSED';if(c.by===
  if(k===S.cfg.team&&c.passed)return'Passed';if(!live)return tot(k)+'/'+S.cfg.max+' squad';if(arOut(k,c))return'Backed out';return can(k,p,np)?Math.max(0,S.cfg.max-tot(k))+' left':'Out'}
 function arBan(c,p,ids){const k=laKind(announce(c)),by=c.by,n=c.bids.length,
  chip=c.st==='SOLD'?'SOLD':c.st==='UNSOLD'?'UNSOLD':k==='once'?'GOING ONCE…':k==='twice'?'GOING TWICE…':`${p.code} · DRAW ${ids.indexOf(c.id)+1}/${ids.length} · ${n} BID${n==1?'':'S'}`;return{k,chip,d:`${p.code} · DRAW ${ids.indexOf(c.id)+1}/${ids.length} · ${n} BID${n==1?'':'S'}`}}
-function laArena(c,by,np,res){try{const p=P(c.id),me=S.cfg.team,ids=setIds(S.cs),rv=arRival(c),sold=c.st==='SOLD'&&by,b=arBan(c,p,ids),
- order=[me].concat(AR_ORD.filter(k=>k!==me)),at={};order.forEach((k,i)=>at[k]=AR_POS[i]);
- let cones='';const cone=(k,col,o)=>{const q=at[k];cones+=`<polygon points="${q[0]<50?44:56},24 ${q[0]-7},${q[1]+3} ${q[0]+7},${q[1]+3} ${q[0]<50?48:52},24" fill="url(#${col})" opacity="${o}"/>`};
- if(by&&c.st!=='UNSOLD')cone(by,'arg',1);if(rv)cone(rv,'ara',.7);
- const seats=order.map(k=>{const lead=by===k&&c.st!=='UNSOLD',duel=rv===k,out=!lead&&arOut(k,c),q=at[k];
-  return`<div class="ar-s${lead?' lead':''}${k===me?' mine':''}${duel?' duel':''}${out?' out':''}" style="--tc:${tcol(k)};left:${q[0]}%;top:${q[1]}%" title="${TM[k][0]}">${lead?`<span class="ar-bd">${fm(c.price)}</span>`:duel?'<span class="ar-tg">DUEL</span>':out?'<span class="ar-tg o">OUT</span>':''}${AR_PP}<div class="ar-dk">${k}${k===me?'<i>YOU</i>':''}</div></div>`}).join('');
+// Classic only: set header + franchise bidding board (no round table, podium or spotlight)
+function laArena(c,by,np,res){try{const p=P(c.id),me=S.cfg.team,ids=setIds(S.cs),rv=arRival(c),order=[me].concat(AR_ORD.filter(k=>k!==me));
  const strip=order.map(k=>{const lead=by===k&&c.st!=='UNSOLD',duel=rv===k,out=!lead&&(arOut(k,c)||(c.st==='LIVE'&&!duel&&!can(k,p,np)));
   return`<div class="ar-c${lead?' lead':''}${duel?' duel':''}${out?' out':''}" style="--tc:${tcol(k)}" title="${TM[k][0]}"><b><span class="ar-lg">${tlogo(k,22)}</span>${k}${k===me?'<i>YOU</i>':''}</b>${lead?`<em>${fm(c.price)}</em>`:''}<span class="ar-pu">${fm(S.tm[k].purse)}</span><div class="ar-pb" title="Purse remaining"><u style="width:${S.tm[k].start>0?Math.max(0,Math.min(100,S.tm[k].purse/S.tm[k].start*100)).toFixed(0):0}%"></u></div><span class="s">${duel?'In duel':arStatus(k,c,p,np)}</span><div class="ar-ms" title="Squad / overseas"><span>${tot(k)}/${S.cfg.max}</span><span>${osn(k)}/${S.cfg.os} OS</span></div></div>`}).join('');
- const right=sold?`<small>${TM[by][0].toUpperCase()}</small><b>${fm(c.price)}</b><small>HAMMER TO ${by}</small>`:by?`<small>${by} LEADS</small><b>${fm(c.price)}</b><small>LEADING · ${by}</small>`:`<small>OPENING</small><b>${fm(c.price)}</b><small>BASE PRICE</small>`;
- const pill=c.st==='SOLD'&&by?`<div class="ar-pill">SOLD TO ${by} — ${fm(c.price)}<small>${nm(p)}</small></div>`:c.st==='UNSOLD'?`<div class="ar-pill un">UNSOLD<small>${nm(p)}</small></div>`:(b.k==='once'||b.k==='twice')?`<div class="ar-pill" id="arpl">${b.chip}</div>`:'';
- return`<section class="ar" data-k="${c.st==='SOLD'?'sold':b.k}" aria-label="Auction arena"><div class="ar-hd${skipSetOk()?' ar-hs':''}"><div class="ar-hl"><span class="ar-ch">SET ${p.set} · ${p.code} (${ids.indexOf(c.id)+1}/${ids.length})</span>${skipSetBtn()}</div><button class="ar-snd" onclick="toggleVoice()">${voiceOn?'🔊 Sound on':'🔇 Sound off'}</button></div>
- <div class="ar-st"><div class="ar-rail"></div><svg class="ar-sv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c65a" stop-opacity=".02"/><stop offset="1" stop-color="#f1c65a" stop-opacity=".38"/></linearGradient><linearGradient id="ara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c65a" stop-opacity=".02"/><stop offset="1" stop-color="#f1c65a" stop-opacity=".26"/></linearGradient></defs>${cones}</svg>
- <div class="ar-ban"><span class="ar-tm" id="arsec"></span><span class="ar-bc" id="arch" data-d="${b.d}">${b.chip}</span><div class="ar-bm"><div><div class="ar-bn">${nm(p)}</div><div class="ar-bs">${p.role} · ${p.country} · ${fo(p)?'Overseas':'Indian'} · Base ${fm(p.res)}</div></div><div class="ar-br">${right}</div></div><div class="ar-pg"><i id="arpg" style="width:${laPct(c).toFixed(1)}%"></i></div></div>
- <div class="ar-pod">${AR_GV}</div>${pill}${seats}</div>
- <div class="ar-sp">${strip}</div></section>`}catch(e){return''}}
+ return`<section class="ar" aria-label="Franchise bidding board"><div class="ar-hd${skipSetOk()?' ar-hs':''}"><div class="ar-hl"><span class="ar-ch">SET ${p.set} · ${p.code} (${ids.indexOf(c.id)+1}/${ids.length})</span>${skipSetBtn()}</div><button class="ar-snd" onclick="toggleVoice()">${voiceOn?'🔊 Sound on':'🔇 Sound off'}</button></div>
+ <div class="ar-sp">${strip}</div></section>`}catch(e){console.error('Classic board failed',e);return''}}
 // read-only DOM refresh of the banner chip, bar and stage tint between renders (same pattern as the existing laFx)
 function laArFx(){try{if(view!=='auction'||!S||!S.cur||S.phase!=='bid')return;const c=S.cur,A=document.querySelector('.ar');if(!A||c.bg)return;
  if(c.st==='LIVE'||c.st==='PAUSED'){const k=laKind(announce(c));if(A.dataset.k!==k){A.dataset.k=k;const ch=$('#arch');if(ch)ch.textContent=k==='once'?'GOING ONCE…':k==='twice'?'GOING TWICE…':ch.dataset.d||ch.textContent}}
@@ -2491,19 +2547,19 @@ function sdFx(){try{sdFit();if(sdSO){if(view!=='auction'||!S||!document.querySel
 setInterval(sdFx,150);
 function Auction(){if(!S)return Home();if(S.phase==='accnom')return AccView();const sets=setsList(),N=sets.length;
  const strip=()=>`<div style="display:flex;gap:6px;overflow:auto;padding-bottom:6px">${sets.map((x,ci)=>{const st=ci<S.cs||(ci===S.cs&&S.phase==='setdone')||S.phase==='done'?'done':ci===S.cs?'cur':ci<=S.unl?'next':'lock';return`<span class="tag" title="${st==='done'?'Completed':st==='cur'?'Current set':st==='next'?'Unlocked':'Locked'}" style="padding:4px 10px;${st==='cur'?'outline:2px solid var(--gold);color:var(--gold)':st==='done'?'color:var(--ok)':st==='next'?'':'opacity:.4'}">${x} ${st==='done'?'✓':st==='cur'?'●':st==='next'?'▸':'🔒'}</span>`}).join('')}</div>`;
- if(S.phase==='done'){$('#v').innerHTML=`${statBar()}<div class="card"><h2 class="gold">SET ${P(S.q[S.q.length-1]).set} COMPLETED</h2><h2>Auction round complete</h2><p>${stats().sold.length} sold, ${stats().un.length} unsold.</p><button class="btn" onclick="go('results')">See results</button> <button class="btn s" onclick="round2()" ${stats().un.length?'':'disabled'}>Second round for unsold</button></div><h3 style="margin:14px 0 6px">All ${N} sets completed</h3>${strip()}`;return}
+ if(S.phase==='done'){$('#v').innerHTML=`${statBar()}<div class="card"><h2 class="gold">SET ${P(S.q[S.q.length-1]).set} COMPLETED</h2><h2>Final Set Completed</h2><p>There are no more sets to preview.</p><p>${stats().sold.length} sold, ${stats().un.length} unsold.</p><button class="btn" onclick="go('results')">See results</button> <button class="btn s" onclick="round2()" ${stats().un.length?'':'disabled'}>Second round for unsold</button></div><h3 style="margin:14px 0 6px">All ${N} sets completed</h3>${strip()}<div class="sx-grid">${setSection('Completed set results: '+setsList()[S.cs],setIds(S.cs))}</div>`;return}
  const ids=setIds(S.cs),M=ids.length,dn=ids.filter(x=>S.res[x]).length,sv=ids.filter(x=>S.res[x]&&S.res[x].st==='sold').length;
  const sn=sets[S.cs]==='ACC'?'ACCELERATED':P(ids[0]).set,hdr=(pos,sb)=>`${sb?statBar():''}<h3 style="margin:0 0 6px">SET ${sn}${pos?' – PLAYER '+pos+' OF '+M:''} <span class="mut">(${sets[S.cs]}${S.round>1?' · unsold round '+S.round:''}) · Completed ${dn}/${M} · Set ${S.cs+1} of ${N}</span></h3>`;
- if(S.phase==='setdone'){$('#v').innerHTML=`<div class="card">${hdr(0,1)}<h2 class="gold">SET ${sn} COMPLETED</h2><div class="ann">Set completed. Moving to the next set.</div><p>${sv} sold, ${dn-sv} unsold out of ${M}. ${S.cs+1<N?'Set '+(S.cs+2)+' of '+N+' ('+sets[S.cs+1]+') is now unlocked.':''}</p>
- <button class="btn" onclick="nextSet()">Next Set: ${sets[S.cs+1]}</button> <button class="btn s" onclick="undo()">↶ Undo last result</button></div><div style="margin-top:10px">${strip()}</div>
- <div class="card sc" style="margin-top:8px"><table>${ids.map(id=>{const r=S.res[id];return`<tr><td>${nm(P(id))}</td><td>${r.st==='sold'?'SOLD to <b style="color:'+tcol(r.team)+'">'+r.team+'</b> '+fm(r.price):'UNSOLD'}</td></tr>`}).join('')}</table></div>
- <div class="card log" style="margin-top:12px"><b>Live notifications</b>${S.log.slice(0,8).map(l=>`<div>${l}</div>`).join('')}</div>`;return}
- const c=S.cur,p=P(c.id),by=c.by,np=nextP(),pos=ids.indexOf(c.id)+1,res=c.st==='SOLD'||c.st==='UNSOLD',live=c.st==='LIVE',last={};c.bids.forEach(b=>{if(!(b[0] in last))last[b[0]]=b[1]});
+ if(S.phase==='setdone'){const n=nextIdx(),code=n<0?'':sets[n],host=!guestOnly();$('#v').innerHTML=`<div class="card">${hdr(0)}<h2 class="gold">SET ${sn} COMPLETED</h2><p>${sv} sold, ${dn-sv} unsold out of ${M}.${code?` Up next: Set ${n+1} of ${N} (${code}).`:''}</p>
+  ${host?`<div class="sx-btns"><button class="btn" onclick="nextSet()">Move to Next Set: ${code}</button>${code&&code!=='ACC'?`<button class="btn s" onclick="skipSetOpen()">Skip Set ${code}</button>`:''}<button class="btn s" onclick="undo()">↶ Undo last result</button></div>`:'<p class="mut">Waiting for the host to start the next set.</p>'}</div><div style="margin-top:10px">${strip()}</div>
+  <div class="sx-grid">${setSection('Completed set results: '+sets[S.cs],ids)}${code?setSection('Next set, upcoming players: '+code,setIds(n),1):''}</div>
+  <div class="card log" style="margin-top:12px"><b>Live notifications</b>${S.log.slice(0,8).map(l=>`<div>${l}</div>`).join('')}</div>`;return}
+const c=S.cur,p=P(c.id),by=c.by,np=nextP(),pos=ids.indexOf(c.id)+1,res=c.st==='SOLD'||c.st==='UNSOLD',live=c.st==='LIVE',last={};c.bids.forEach(b=>{if(!(b[0] in last))last[b[0]]=b[1]});
  const B=(l,fn,en,pri)=>`<button class="btn ${pri?'':'s'} ${en?'':'dis'}" onclick="${fn}">${l}</button>`;
  const histCard=()=>`<div class="card log hist" style="margin-top:12px"><b>Auction history</b> <span class="mut" style="font-size:12px">${(S.sales||[]).length} sold · newest first</span><div class="feed" aria-label="Live activity">${(S.log||[]).slice(0,6).map(l=>`<div class="fi ${/unsold/i.test(l)?'un':/sold/i.test(l)?'so':/bid|raise|lead/i.test(l)?'bd':''}">${l}</div>`).join('')}</div>${(S.sales||[]).slice().reverse().map(x=>`<div class="sale" style="--tc:${tcol(x[1])}"><i class="hs">SOLD</i><b>${nm(P(x[0]))}</b> <span class="gold">${fm(x[2])}</span> <b style="color:${tcol(x[1])}">${TM[x[1]][0]}</b></div>`).join('')||'<div class="mut">No players sold yet</div>'}</div>`;
  const classicFull=()=>`<div class="sd-swr">${sdSw()}</div><div class="la-wrap">${hdr(pos)}${strip()}${laArena(c,by,np,res)}<div class="la" data-st="${c.st}" style="--tc:${by?tcol(by):'var(--gold)'};--p:${laPct(c).toFixed(1)}">${laSpot(p)}
  <section class="la-bid" data-st="${c.st}" aria-label="Live bidding"><div class="la-top">${res?'':`<span class="la-pill" data-s="${c.st}">${c.st}${c.passed?' · you passed':''}</span>`}</div>
- <div class="la-amtw"><span class="la-lab">${res?'Final price':by?'Current bid':'Opening price'}</span><div class="price la-amt">${fm(c.price)}</div><div class="la-next">${res?'':'Next bid <b>'+fm(np)+'</b>'}</div></div>
+ <div class="la-amtw"><span class="la-lab">${res?'Final price':by?'Current bid':'Opening price'}</span><div class="price la-amt">${fm(c.price)}</div><div class="la-next">${res?'':'Next bid <b>'+fm(np)+'</b>'}</div><div class="la-who">${c.st==='UNSOLD'?'Unsold':(c.st==='SOLD'?'Sold to':'Leading')+': <b>'+(by||'—')+'</b>'}</div></div>
  <div class="la-rt"><div class="la-clk"><span class="dsp" id="tmr">${(live||c.st==='PAUSED'?Math.max(0,rem(c))/1000:res?0:c.t).toFixed(1)}s</span></div>${by?`<div class="la-lgi" role="img" aria-label="${res?'Sold to':'Leading bidder'}: ${TM[by][0]}" title="${TM[by][0]}">${tlogo(by,62)}</div>`:'<div class="la-lgi none" aria-hidden="true"></div>'}</div>
  ${annBar(c)}
  <div class="la-ctl">${guestOnly()?'':B('▶ Start Bidding','startBidding()',c.st==='UPCOMING',1)+B(c.st==='PAUSED'?'▶ Resume Auction':'⏸ Pause Auction','pause()',live||c.st==='PAUSED')+B('Next Player ▸','nextPlayer()',res)+B(S.accel?'⚡ Accelerated':'Accelerate','S.accel=!S.accel;paint()',true)}${B(voiceOn?'🔊 Voice ON':'🔇 Voice OFF','toggleVoice()',true)}</div></section></div>
