@@ -2291,7 +2291,7 @@ function hpNav(){const N={auction:'Live Auction',db:'Players',squad:'Squad Detai
 const hpPaintCore=paint;paint=function(){hpPaintCore();try{const n=$('#nav');if(n){const on=view==='home';n.classList.toggle('hp-nav',on);if(n._v!==view)n.classList.remove('open');n._v=view;if(on)hpNav()}}catch(e){}};
 const hpAv=p=>{const w=p.name.split(' ');return(w[0][0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
 function Home(){const st=S?stats():{sold:[],un:[],spend:0,rem:D.length},nT=Object.keys(TM).length,
- top=['Ben Stokes','Deepak Chahar','Jake Fraser-McGurk'].map(n=>D.find(p=>p.name===n)||D[0]),lot=top[0],
+ top=['Ben Stokes','Deepak Chahar','Sonny Baker'].map(n=>D.find(p=>p.name===n)||D[0]),lot=top[0],
  stp=l=>l<100?10:l<300?25:50,b1=lot.res,b2=b1+stp(b1),b3=b2+stp(b2),
  room=!!MPS.on,
  cont=S&&S.phase!=='done'?'<button type="button" class="hp-b hp-b3 hp-wide" onclick="go(\'auction\')">Continue auction</button>':'',
