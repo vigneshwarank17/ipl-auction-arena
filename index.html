@@ -2008,6 +2008,84 @@ main:has(.sd){padding-top:6px;padding-bottom:8px}
 .hp-bad-t{margin:8px 0 0;color:var(--mut);font:500 14px/1.5 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
 @media(max-width:640px){.hp-dash.bad{grid-template-columns:minmax(0,1fr)}.hp-bad-ico{width:54px;height:54px}}
 </style>
+<style id="bccss">
+/* ===== Phase 1 Broadcast layer (IPL television look). Display only: scoped to .sd / .bc-*, reads S, never writes it ===== */
+/* 1A: live header */
+.sd .sd-hd{position:relative;padding-bottom:7px}
+.sd .sd-hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(246,185,59,.8) 18%,rgba(95,230,255,.65) 82%,transparent)}
+.bc-live{display:inline-flex;align-items:center;gap:7px;flex:none;padding:6px 12px 6px 10px;border-radius:7px;background:linear-gradient(180deg,#ff4d5e,#c2182b);color:#fff;font:900 15px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.14em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 18px -4px rgba(255,59,79,.85)}
+.bc-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:bcPulse 1.3s ease-in-out infinite}
+.bc-live[data-s=PAUSED]{background:linear-gradient(180deg,#ffd980,#d6921b);color:#1a1000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 16px -4px rgba(246,185,59,.7)}
+.bc-live[data-s=PAUSED] i{animation:none;background:#1a1000}
+@keyframes bcPulse{50%{opacity:.25;transform:scale(.7)}}
+.bc-lot{flex:none;padding:5px 10px;border:1px solid rgba(95,230,255,.45);border-radius:7px;background:rgba(5,10,28,.75);color:#fff;font:800 14px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.09em;white-space:nowrap}
+.bc-lot small{font:700 12px/1 Barlow,system-ui,sans-serif;color:var(--mut);letter-spacing:.02em;margin-left:2px}
+/* 1A: lower-third player + bid panel */
+.sd .sd-line{display:none}
+.bc-l3{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;margin:8px 0 0;border:1.5px solid rgba(246,185,59,.75);border-radius:12px;overflow:hidden;background:linear-gradient(180deg,rgba(14,26,66,.96),rgba(4,9,26,.98));box-shadow:0 14px 34px -18px #000,0 0 0 1px rgba(47,125,224,.25)}
+.bc-tg{display:grid;place-items:center;align-content:center;gap:2px;min-width:146px;padding:6px 16px;background:linear-gradient(180deg,#ffd980,#f6b93b);color:#1a1000;font:900 22px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.1em;text-align:center}
+.bc-tg small{font:800 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;opacity:.8}
+.bc-l3[data-k=sold] .bc-tg{background:linear-gradient(180deg,#8dffc0,#1fae60);color:#02170a}
+.bc-l3[data-k=unsold] .bc-tg{background:linear-gradient(180deg,#ff8a95,#c2182b);color:#fff}
+.bc-l3[data-k=next] .bc-tg{background:linear-gradient(180deg,#9df0ff,#1fb6d6);color:#00131a}
+.bc-l3[data-k=pause] .bc-tg{background:linear-gradient(180deg,#ffe9b0,#c9962f);color:#1a1000}
+.bc-pl{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:8px 16px}
+.bc-nm{margin:0;font:900 clamp(24px,3vw,36px)/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-sub{display:flex;flex-wrap:wrap;gap:2px 14px;font:700 14px/1.25 Barlow,system-ui,sans-serif;color:#cfd9f5}
+.bc-sub b{color:#ffd980;font-weight:800}
+.bc-bd{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:250px;padding:6px 18px;border-left:1px solid rgba(143,160,200,.35);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tc) 24%,transparent))}
+.bc-bl{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;min-width:0}
+.bc-bl small{font:800 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.bc-bl strong{font:900 20px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#fff;white-space:nowrap}
+.bc-bl strong.mu{color:var(--mut);font-size:17px}
+.bc-bl .sc{display:none}
+.bc-amt{font:900 clamp(30px,3.6vw,46px)/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums;color:var(--sl);text-shadow:0 0 18px rgba(184,245,54,.35);white-space:nowrap}
+.bc-l3[data-k=sold] .bc-amt{color:#ffd980;text-shadow:0 0 20px rgba(246,185,59,.6)}
+.bc-l3[data-k=unsold] .bc-amt{color:#ff8a95;text-shadow:none;font-size:clamp(24px,2.8vw,34px)}
+.bc-bd .sd-lg{width:46px;height:46px}
+/* result presence on the arena */
+.sd[data-st=SOLD] .sd-arena{box-shadow:0 24px 60px -30px #000,0 0 0 1px rgba(246,185,59,.75),inset 0 0 90px rgba(246,185,59,.16)}
+.sd[data-st=UNSOLD] .sd-arena{box-shadow:0 24px 60px -30px #000,0 0 0 1px rgba(255,77,94,.5),inset 0 0 80px rgba(255,77,94,.1)}
+/* animations: only while the state is fresh (the delay is negative so a redraw never restarts them) */
+.bc-l3.new .bc-tg{animation:bcStamp .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--age)}
+@keyframes bcStamp{from{transform:scale(1.6) rotate(-5deg);opacity:0}55%{opacity:1}to{transform:none}}
+.bc-l3.new[data-k=sold]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,226,140,.5) 50%,transparent 70%);transform:translateX(-100%);animation:bcSweep .9s ease-out both;animation-delay:var(--age);pointer-events:none}
+@keyframes bcSweep{to{transform:translateX(100%)}}
+.bc-amt.bump{animation:bcBump .35s ease-out both;animation-delay:var(--bage)}
+@keyframes bcBump{from{transform:scale(1.16)}to{transform:none}}
+/* 1B: live ticker */
+.bc-tk{display:flex;align-items:stretch;height:34px;margin:8px -10px -8px;border-top:1px solid rgba(246,185,59,.65);background:linear-gradient(180deg,#0a1230,#050a1c);overflow:hidden}
+.bc-tl{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:7px;padding:0 24px 0 14px;background:linear-gradient(180deg,#ffd980,#f6b93b);color:#1a1000;font:900 15px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.14em;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.bc-tl i{width:7px;height:7px;border-radius:50%;background:#c2182b;animation:bcPulse 1.3s ease-in-out infinite}
+.bc-tv{flex:1;min-width:0;overflow:hidden;container-type:inline-size;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 24px),transparent)}
+.bc-tt{display:flex;width:max-content;height:100%;animation:bcRoll var(--d,60s) linear infinite;will-change:transform}
+.bc-tk:hover .bc-tt{animation-play-state:paused}
+.bc-hf{display:flex;flex:none;align-items:center;min-width:100cqw}
+@keyframes bcRoll{to{transform:translateX(-50%)}}
+.bc-ti{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 20px 0 0;white-space:nowrap;font:600 15px/1 Barlow,system-ui,sans-serif;color:#cfd9f5}
+.bc-ti::after{content:"";position:absolute;right:7px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:1px;transform:rotate(45deg);background:rgba(246,185,59,.85)}
+.bc-ti .g{padding:3px 6px;border-radius:4px;font:900 12px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.12em}
+.bc-ti.so .g{background:#1fae60;color:#02170a}.bc-ti.un .g{background:#c2182b;color:#fff}.bc-ti.up .g{background:#5fe6ff;color:#00131a}.bc-ti.st .g{background:#ffd980;color:#1a1000}
+.bc-ti b{font:800 17px/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;color:#fff}
+.bc-ti em{font:900 17px/1 'Barlow Condensed',Impact,sans-serif;font-style:normal;color:var(--sl)}
+.bc-ti .sd-lg{width:20px;height:20px}
+.bc-ti u{text-decoration:none;color:var(--mut)}
+/* heights: make room for the lower third + ticker so the franchise ring and fixed dock keep working */
+.sd .sd-stage.sd-floor{height:clamp(405px,calc(100vh - 352px),760px)}
+@media(max-width:1100px){.sd .sd-stage.sd-floor{height:clamp(500px,calc(100vh - 390px),680px)}.bc-bd{min-width:210px}}
+@media(max-width:700px){
+.sd .sd-stage.sd-floor{height:clamp(465px,calc(100vh - 420px),520px)}
+.bc-l3{grid-template-columns:minmax(0,1fr) auto;margin-top:6px}
+.bc-tg{grid-column:1/-1;flex-direction:row;display:flex;justify-content:center;gap:10px;min-width:0;padding:3px 8px;font-size:16px}.bc-tg small{font-size:10px}
+.bc-pl{padding:6px 10px}.bc-nm{font-size:22px}.bc-sub{font-size:12px;gap:1px 10px}
+.bc-bd{min-width:0;gap:8px;padding:4px 10px}.bc-bd .sd-lg{width:34px;height:34px}.bc-amt{font-size:28px}.bc-bl strong{font-size:16px}.bc-bl small{font-size:10px}
+.bc-tk{height:30px;margin:6px -5px -6px}.bc-tl{padding:0 20px 0 10px;font-size:13px}.bc-tl span{display:none}.bc-ti{height:30px;font-size:13px}.bc-ti b,.bc-ti em{font-size:15px}
+.bc-live{padding:5px 9px 5px 8px;font-size:13px}.bc-lot{padding:4px 8px;font-size:12px}
+}
+@media(max-width:700px){.bc-bl .fn{display:none}.bc-bl .sc{display:inline}.bc-nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+@media(max-width:480px){.sd .sd-hl{gap:6px;max-width:calc(100% - 92px)}.bc-lot{display:none}.bc-live{padding:4px 8px 4px 7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.bc-live i,.bc-tl i{animation:none}.bc-l3.new .bc-tg,.bc-l3.new::after,.bc-amt.bump{animation:none!important}.bc-tt{animation:none;width:auto}.bc-tv{overflow-x:auto}.bc-hf+.bc-hf{display:none}}
+</style>
 </head><body>
 <nav id="nav"></nav><main id="v"></main><div id="ov"><div id="ovt"></div></div><div id="md"></div><div id="wn"></div>
 <script>
@@ -2720,6 +2798,46 @@ document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.c
 document.addEventListener('pointercancel',()=>{idDown=null});
 document.addEventListener('pointerup',e=>{const d=idDown;idDown=null;if(d&&e.button===0&&e.target.closest&&e.target.closest('.idc')&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10)idFlip()});
 document.addEventListener('click',e=>{if(e.detail===0&&e.target.closest&&e.target.closest('.idc'))idFlip()});
+// ===== Phase 1 broadcast layer. Display only: reads S/c/TM/FL, never writes S, never touches Firebase or saved data. Each piece is wrapped so a fault can never take the floor down. =====
+// Animation state is local to this viewer (like the ID card): a redraw never restarts an animation because the delay is a negative age.
+let bcT0=Date.now(),bcLotKey='',bcLotAt=0,bcBidKey='',bcBidAt=0;
+function bcLive(c,bgq){try{const st=c.st==='PAUSED'?'PAUSED':'LIVE',n=S.q.indexOf(c.id)+1;
+ return`<span class="bc-live" data-s="${st}" role="status" aria-label="${st==='LIVE'?'Auction is live':'Auction is paused'}"><i aria-hidden="true"></i>${st}</span>${n>0?`<span class="bc-lot" title="Lot number in the auction order">LOT ${n}<small>/${S.q.length}</small></span>`:''}`}catch(e){return''}}
+function bcL3(c,p,by,bgq,sold,showBy,x){try{
+ const now=Date.now(),un=c.st==='UNSOLD',k=bgq?'live':sold?'sold':un?'unsold':c.st==='UPCOMING'?'next':c.st==='PAUSED'?'pause':'live',
+  lk=[S.seed,S.round,c.id,k].join();if(lk!==bcLotKey){bcLotKey=lk;bcLotAt=now}
+ const bk=[lk,c.price,by||''].join();if(bk!==bcBidKey){const was=bcBidKey.split(',').slice(0,4).join()===lk;bcBidKey=bk;bcBidAt=was?now:0}
+ const age=now-bcLotAt,bage=now-bcBidAt,fresh=age<1100&&(k==='sold'||k==='unsold'||k==='next'||k==='live'),
+  tag={live:'ON THE BLOCK',next:'UP NEXT',pause:'PAUSED',sold:'SOLD!',unsold:'UNSOLD'}[k],
+  ro=p.role.charAt(0)+p.role.slice(1).toLowerCase(),fl=FL[p.country]||'',
+  setTxt='Set '+x.sn+(x.sc==='ACC'?'':' · '+x.sc),
+  lg=(t,z)=>`<span class="sd-lg">${tlogo(t,z)}</span>`;
+ let bid;
+ if(bgq)bid=`<div class="bc-bl"><small>Bidding</small><strong class="mu">IN PROGRESS</strong></div>`;
+ else if(un)bid=`<div class="bc-bl"><small>No sale · Base ${fm(p.res)}</small><div class="bc-amt">UNSOLD</div></div>`;
+ else if(by&&showBy)bid=lg(by,46)+`<div class="bc-bl"><small>${sold?'Sold to':'Highest bid'}</small><strong title="${TM[by][0]}"><span class="fn">${TM[by][0]}</span><span class="sc">${by}</span></strong><div class="bc-amt${bage<400&&!sold?' bump':''}" style="--bage:-${bage}ms">${fm(c.price)}</div></div>`;
+ else bid=`<div class="bc-bl"><small>${k==='next'?'Base price':'Opening price'}</small><div class="bc-amt">${fm(c.price)}</div><small>${k==='next'?'Bidding not started':'Awaiting first bid'}</small></div>`;
+ return`<div class="bc-l3${fresh?' new':''}" data-k="${k}" style="--age:-${age}ms" role="group" aria-label="Player on the block and current bid"><div class="bc-tg"><span>${tag}</span><small>PLAYER ${x.pos} OF ${x.M}</small></div>
+ <div class="bc-pl"><h2 class="bc-nm">${nm(p)}</h2><div class="bc-sub"><span><b>${ro}</b></span><span>${fl?fl+' ':''}${p.country}${fo(p)?' · ✈ Overseas':''}</span><span>Base <b>${fm(p.res)}</b></span><span>${setTxt}</span></div></div>
+ <div class="bc-bd">${bid}</div></div>`}catch(e){console.error('Broadcast panel failed',e);return''}}
+// Ticker content comes only from existing auction data: S.sales (completed purchases, undo-safe), S.res (unsold), the current set order and S.cur.
+function bcTicker(c){try{
+ const sales=S.sales||[],ids=setIds(S.cs),cur=c&&c.id,tl=(t,z)=>`<span class="sd-lg">${tlogo(t,z)}</span>`,it=[];let len=0;
+ const add=(cls,g,html,txt)=>{it.push(`<span class="bc-ti ${cls}"><span class="g">${g}</span>${html}</span>`);len+=txt.length+g.length+4};
+ let rec=sales.slice(-6).reverse().filter(s=>S.res[s[0]]&&S.res[s[0]].st==='sold');
+ if(c&&c.st==='SOLD'&&c.by&&!sales.some(s=>s[0]===c.id))rec.unshift([c.id,c.by,c.price]);   // a guest can see the lot result a moment before the next full state
+ rec.slice(0,6).forEach(s=>{const p=P(s[0]);if(!p||!TM[s[1]])return;add('so','SOLD',`<b>${nm(p)}</b>${tl(s[1],20)}<span>${s[1]}</span><em>${fm(s[2])}</em>`,nm(p)+s[1]+fm(s[2]))});
+ ids.filter(id=>S.res[id]&&S.res[id].st==='unsold').slice(-3).reverse().forEach(id=>{const p=P(id);add('un','UNSOLD',`<b>${nm(p)}</b><u>Base ${fm(p.res)}</u>`,nm(p)+fm(p.res))});
+ let up=ids.filter(id=>!S.res[id]&&id!==cur).slice(0,5);
+ up.forEach(id=>{const p=P(id);add('up','UP NEXT',`<b>${nm(p)}</b><u>${p.role.charAt(0)+p.role.slice(1).toLowerCase()} · ${p.country}</u><em>${fm(p.res)}</em>`,nm(p)+p.role+p.country+fm(p.res))});
+ if(!up.length&&S.phase==='bid'){const nx=setsList()[S.cs+1];if(nx)add('up','NEXT SET',`<b>${nx==='ACC'?'ACCELERATED':nx}</b>`,String(nx))}
+ const sn=ids.filter(id=>S.res[id]&&S.res[id].st==='sold').length,un=ids.filter(id=>S.res[id]&&S.res[id].st==='unsold').length,left=ids.filter(id=>!S.res[id]).length;
+ add('st','THIS SET',`<b>${sn}</b><u>sold</u><b>${un}</b><u>unsold</u><b>${left}</b><u>to go</u>`,'sold unsold to go 000');
+ if(sales.length){let m=null;sales.forEach(s=>{if(TM[s[1]]&&P(s[0])&&(!m||s[2]>m[2]))m=s});
+  add('st','TOTAL',`<b>${sales.length}</b><u>players sold</u>`,'players sold 000');
+  if(m)add('st','TOP BUY',`<b>${nm(P(m[0]))}</b>${tl(m[1],20)}<span>${m[1]}</span><em>${fm(m[2])}</em>`,nm(P(m[0]))+m[1]+fm(m[2]))}
+ const html=it.join(''),d=Math.max(30,Math.ceil(len*.2/5)*5),off=(((Date.now()-bcT0)/1000)%d).toFixed(2);
+ return`<div class="bc-tk" role="group" aria-label="Live auction ticker"><div class="bc-tl"><i aria-hidden="true"></i><span>LIVE&nbsp;</span>TICKER</div><div class="bc-tv"><div class="bc-tt" style="--d:${d}s;animation-delay:-${off}s"><div class="bc-hf">${html}</div><div class="bc-hf" aria-hidden="true">${html}</div></div></div></div>`}catch(e){console.error('Ticker failed',e);return''}}
 function sdFloor(c,p,by,np,res,live,x){try{
  const me=S.cfg.team,spec=sdSpec(),ids=setIds(S.cs),b=arBan(c,p,ids),sold=c.st==='SOLD'&&by,rv=arRival(c),bgq=!!c.bg&&!res,lead=k=>!bgq&&!!k&&by===k&&c.st!=='UNSOLD';   // bgq: Skip/Pass quiet-resolve (existing c.bg): bids stay hidden until the result, as bgView does
  const you=k=>k===me&&!spec?'<i class="sd-you">YOU</i>':'',lg=(k,z)=>`<span class="sd-lg">${tlogo(k,z)}</span>`;
@@ -2739,7 +2857,7 @@ function sdFloor(c,p,by,np,res,live,x){try{
  return`<div class="sd${fx?' sd-hasfx':''}" data-k="${bgq?'':c.st==='SOLD'?'sold':b.k}" data-st="${c.st}" style="--tc:${by?tcol(by):'#f6b93b'}">
  <div class="sd-arena"><div class="sd-crowd"></div>
   <div class="sd-hd"><div class="sd-br">${SD_MARK}<b class="sd-bl"><i>IPL</i><i>Auction</i><i>Arena</i></b></div>
-   <div class="sd-hl"><button type="button" class="ar-ch sd-setbtn" onclick="sdSetOpen()" aria-haspopup="dialog" title="View every player in this set">${setTxt}<i aria-hidden="true">▾</i></button>${skipSetBtn()}</div>
+   <div class="sd-hl">${bcLive(c,bgq)}<button type="button" class="ar-ch sd-setbtn" onclick="sdSetOpen()" aria-haspopup="dialog" title="View every player in this set">${setTxt}<i aria-hidden="true">▾</i></button>${skipSetBtn()}</div>
    <div class="sd-hr">${sdSw()}<button class="ar-snd" type="button" onclick="toggleVoice()">${voiceOn?'🔊 Sound: ON':'🔇 Sound: OFF'}</button></div></div>
   <div class="sd-tm"><span class="dsp" id="tmr">${bgq?'—':clk}</span><small>${c.st}${c.passed?' · you passed':''}</small><div class="sd-pg" title="Time remaining"><i id="sdpg" style="width:${bgq?0:laPct(c).toFixed(1)}%"></i></div></div>
   <div class="sd-stage sd-floor" aria-label="Auction table"><div class="sd-ring"></div><i class="sd-ray" aria-hidden="true"></i>
@@ -2748,7 +2866,7 @@ function sdFloor(c,p,by,np,res,live,x){try{
    <span class="sd-chip" id="sdch" data-d="${b.d}">${bgq?'AUCTION IN PROGRESS':b.chip}</span>
    <div class="sd-pod"><i class="a"></i><i class="b"></i><i class="c"></i>${SD_GV}</div><div class="sd-bp${c.st==='UNSOLD'?' un':''}">${pill}</div>${ldr}
    <div class="sd-cards" aria-label="Franchises">${SD_L.map((a,i)=>card(a[0],'l s'+i)).join('')}${SD_R.map((a,i)=>card(a[0],'r s'+i)).join('')}</div></div>
-  ${bgq?'':annBar(c)}</div>
+  ${bgq?'':annBar(c)}${bcL3(c,p,by,bgq,!!sold,lead(by),x)}${bcTicker(c)}</div>
  ${spec?myInfo():''}
  <div class="sd-bot" role="navigation" aria-label="Auction tools"><button type="button" aria-expanded="${sdDr==='hist'}" onclick="sdDrawer('hist')">📊 Auction History ›</button><span class="sd-bt">IPL Auction Arena • Live Auction</span><button type="button" aria-expanded="${sdDr==='sq'}" onclick="sdDrawer('sq')">📋 Squad Planner ›</button></div>${drawer}${fx}</div>`}catch(e){console.error('Stadium floor render failed',e);return'<div class="sd card" role="alert"><p><b>The Stadium floor could not be drawn.</b> Your auction is unaffected.</p><button class="btn" type="button" onclick="sdSet(\'classic\')">Switch to Classic</button></div>'}}
 // keeps the page bottom padding equal to the fixed dock height (read-only layout measure; also used to keep popups/toasts clear of the dock)
